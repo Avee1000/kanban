@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { X, Plus } from "lucide-react";
 import type { TeamMember, Task } from "@/lib/types";
 import LoadingButton from "./LoadingButton";
@@ -27,7 +26,7 @@ export default function TeamManagerModal({
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-stone-900/25 backdrop-blur-[2px] sm:items-center modal-enter">
       <button className="absolute inset-0" aria-label="Close team manager" onClick={() => setOpen(false)} disabled={creating} />
-      <section role="dialog" aria-modal="true" aria-labelledby="team-title" className="relative w-full rounded-t-2xl bg-white p-5 shadow-2xl sm:w-[420px] sm:rounded-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="team-title" className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:w-[420px] sm:rounded-2xl">
         <div className="mb-5 flex items-center">
           <div>
             <h2 id="team-title" className="text-base font-semibold">Team members</h2>
@@ -66,8 +65,8 @@ export default function TeamManagerModal({
               <div className="grid h-8 w-8 place-items-center rounded-full text-[10px] font-bold text-white" style={{ backgroundColor: member.color }}>
                 {member.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
               </div>
-              <span className="ml-2.5 text-sm font-medium text-stone-700">{member.name}</span>
-              <span className="ml-auto text-[10px] text-stone-400">
+              <span className="ml-2.5 min-w-0 truncate text-sm font-medium text-stone-700">{member.name}</span>
+              <span className="ml-auto shrink-0 text-[10px] text-stone-400">
                 {tasks.filter((task) => task.assigneeIds.includes(member.id)).length} tasks
               </span>
             </div>

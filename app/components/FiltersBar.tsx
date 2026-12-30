@@ -12,7 +12,6 @@ interface FiltersBarProps {
   setLabelFilter: (value: string) => void;
   members: TeamMember[];
   labels: BoardLabel[];
-  labelManagerOpen: boolean;
   setLabelManagerOpen: (open: boolean) => void;
   loading?: boolean;
 }
@@ -26,12 +25,11 @@ export default function FiltersBar({
   setLabelFilter,
   members,
   labels,
-  labelManagerOpen,
   setLabelManagerOpen,
   loading = false,
 }: FiltersBarProps) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2 relative">
+    <div className="relative mb-4 flex min-w-0 flex-wrap items-center gap-2">
       {loading && (
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#37352f] to-[#8b83d8] animate-pulse" />
       )}
@@ -52,7 +50,7 @@ export default function FiltersBar({
         value={assigneeFilter}
         onChange={(event) => setAssigneeFilter(event.target.value)}
         disabled={loading}
-        className="h-9 rounded-lg border border-stone-200 bg-white px-2 text-xs font-medium text-stone-600 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+        className="h-9 min-w-0 max-w-full truncate rounded-lg border border-stone-200 bg-white px-2 text-xs font-medium text-stone-600 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <option value="all">All assignees</option>
         {members.map((member) => (
@@ -65,7 +63,7 @@ export default function FiltersBar({
         value={labelFilter}
         onChange={(event) => setLabelFilter(event.target.value)}
         disabled={loading}
-        className="h-9 rounded-lg border border-stone-200 bg-white px-2 text-xs font-medium text-stone-600 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+        className="h-9 min-w-0 max-w-full truncate rounded-lg border border-stone-200 bg-white px-2 text-xs font-medium text-stone-600 outline-none disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <option value="all">All labels</option>
         {labels.map((label) => (
@@ -77,9 +75,9 @@ export default function FiltersBar({
       <button
         onClick={() => setLabelManagerOpen(true)}
         disabled={loading}
-        className="flex h-9 items-center rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <Tags className="mr-1.5 h-3.5 w-3.5" /> Manage labels
+        <Tags className="mr-1.5 h-3.5 w-3.5 shrink-0" /> Manage labels
       </button>
     </div>
   );

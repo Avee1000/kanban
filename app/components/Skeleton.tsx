@@ -18,7 +18,7 @@ export function Skeleton({
   animation = "pulse",
 }: SkeletonProps) {
   const baseStyles = "bg-stone-200 rounded animate-pulse";
-  const waveStyles = "bg-gradient-to-r from-stone-200 via-stone-100 to-stone-200 bg-[length:200%_100%] animate-wave";
+  const waveStyles = "skeleton-wave";
 
   const variantStyles = {
     text: "h-4 rounded",

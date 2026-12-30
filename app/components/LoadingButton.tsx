@@ -13,14 +13,16 @@ interface LoadingButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const LoadingButton = forwardRef<HTMLButtonElement, LoadingButtonProps>(
   ({ loading, loadingText, spinnerSize = "sm", children, className, disabled, ...props }, ref) => {
-    const isLoading = loading || disabled;
+    const isLoading = Boolean(loading);
 
     return (
       <button
         ref={ref}
-        disabled={isLoading}
+        disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
         className={cn(
-          "btn-loading inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-stone-200 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed",
+          "btn-loading inline-flex min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-stone-200 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          isLoading && "loading",
           className
         )}
         {...props}

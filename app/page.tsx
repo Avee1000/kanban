@@ -42,8 +42,6 @@ export default function Home() {
   const [todayKey, setTodayKey] = useState("");
   const [nowMs, setNowMs] = useState(0);
 
-  // Operation-specific loading states
-  const [creatingTask, setCreatingTask] = useState(false);
   const [movingTask, setMovingTask] = useState<string | null>(null);
   const [updatingTask, setUpdatingTask] = useState<string | null>(null);
   const [submittingComment, setSubmittingComment] = useState(false);
@@ -245,61 +243,56 @@ export default function Home() {
     const title = String(form.get("title") ?? "").trim();
     if (!title) return;
 
-    setCreatingTask(true);
-    try {
-      const draft = {
-        title,
-        description: String(form.get("description") ?? "").trim() || null,
-        priority: String(form.get("priority") ?? "normal") as Priority,
-        due_date: String(form.get("due_date") ?? "") || null,
-        status: "todo" as Status,
-        assigneeIds: createAssignees,
-        labelIds: createLabels,
+    const draft = {
+      title,
+      description: String(form.get("description") ?? "").trim() || null,
+      priority: String(form.get("priority") ?? "normal") as Priority,
+      due_date: String(form.get("due_date") ?? "") || null,
+      status: "todo" as Status,
+      assigneeIds: createAssignees,
+      labelIds: createLabels,
+    };
+
+    if (!supabase) {
+      const created: Task = {
+        id: localId("demo"),
+        ...draft,
+        user_id: "demo",
+        created_at: new Date().toISOString(),
       };
+      setTasks((current) => [created, ...current]);
+      await writeActivity(created.id, "task_created", "Task created");
+      setCreateOpen(false);
+      setCreateAssignees([]);
+      setCreateLabels([]);
+      return;
+    }
 
-      if (!supabase) {
-        const created: Task = {
-          id: localId("demo"),
-          ...draft,
-          user_id: "demo",
-          created_at: new Date().toISOString(),
-        };
-        setTasks((current) => [created, ...current]);
-        await writeActivity(created.id, "task_created", "Task created");
-        setCreateOpen(false);
-        setCreateAssignees([]);
-        setCreateLabels([]);
-        return;
-      }
-
-      if (!userId) {
-        setError("Your guest session is unavailable. Refresh to try again.");
-        return;
-      }
-      const { data, error: createError } = await supabase
-        .from("tasks")
-        .insert({
-          title: draft.title,
-          description: draft.description,
-          priority: draft.priority,
-          due_date: draft.due_date,
-          status: draft.status,
-          user_id: userId,
-        })
-        .select("*")
-        .single();
-      if (createError) setError(createError.message);
-      else {
-        const created: Task = { ...(data as Omit<Task, "assigneeIds" | "labelIds">), assigneeIds: createAssignees, labelIds: createLabels };
-        setTasks((current) => [created, ...current]);
-        await saveTaskRelations(created.id, created.assigneeIds, created.labelIds);
-        setCreateOpen(false);
-        setCreateAssignees([]);
-        setCreateLabels([]);
-        await writeActivity(created.id, "task_created", "Task created");
-      }
-    } finally {
-      setCreatingTask(false);
+    if (!userId) {
+      setError("Your guest session is unavailable. Refresh to try again.");
+      return;
+    }
+    const { data, error: createError } = await supabase
+      .from("tasks")
+      .insert({
+        title: draft.title,
+        description: draft.description,
+        priority: draft.priority,
+        due_date: draft.due_date,
+        status: draft.status,
+        user_id: userId,
+      })
+      .select("*")
+      .single();
+    if (createError) setError(createError.message);
+    else {
+      const created: Task = { ...(data as Omit<Task, "assigneeIds" | "labelIds">), assigneeIds: createAssignees, labelIds: createLabels };
+      setTasks((current) => [created, ...current]);
+      await saveTaskRelations(created.id, created.assigneeIds, created.labelIds);
+      setCreateOpen(false);
+      setCreateAssignees([]);
+      setCreateLabels([]);
+      await writeActivity(created.id, "task_created", "Task created");
     }
   }
 
@@ -465,11 +458,15 @@ export default function Home() {
   async function deleteTask(taskId: string) {
     setDeletingTask(taskId);
     try {
+      if (supabase) {
+        const { error: deleteError } = await supabase.from("tasks").delete().eq("id", taskId);
+        if (deleteError) {
+          setError(deleteError.message);
+          return;
+        }
+      }
       setTasks((current) => current.filter((task) => task.id !== taskId));
-      setDetailTask(null);
-      if (!supabase) return;
-      const { error: deleteError } = await supabase.from("tasks").delete().eq("id", taskId);
-      if (deleteError) setError(deleteError.message);
+      setDetailTask((current) => current?.id === taskId ? null : current);
     } finally {
       setDeletingTask(null);
     }
@@ -507,9 +504,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#fbfaf9] text-[#37352f]">
       <Sidebar
-        teamOpen={teamOpen}
         setTeamOpen={setTeamOpen}
-        labelManagerOpen={labelManagerOpen}
         setLabelManagerOpen={setLabelManagerOpen}
         mobileNavOpen={mobileNavOpen}
         setMobileNavOpen={setMobileNavOpen}
@@ -523,9 +518,7 @@ export default function Home() {
           setSearch={setSearch}
           priorityFilter={priorityFilter}
           setPriorityFilter={setPriorityFilter}
-          createOpen={createOpen}
           setCreateOpen={setCreateOpen}
-          mobileNavOpen={mobileNavOpen}
           setMobileNavOpen={setMobileNavOpen}
           loading={loading}
         />
@@ -540,7 +533,6 @@ export default function Home() {
             setLabelFilter={setLabelFilter}
             members={members}
             labels={labels}
-            labelManagerOpen={labelManagerOpen}
             setLabelManagerOpen={setLabelManagerOpen}
             loading={loading}
           />
@@ -562,7 +554,6 @@ export default function Home() {
             setDetailTask={setDetailTask}
             setCreateOpen={setCreateOpen}
             todayKey={todayKey}
-            nowMs={nowMs}
             labels={labels}
             members={members}
             loading={loading}

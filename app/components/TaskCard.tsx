@@ -1,7 +1,7 @@
 "use client";
 
 import { MoreHorizontal, CalendarDays } from "lucide-react";
-import type { Task, TeamMember, BoardLabel, Priority } from "@/lib/types";
+import type { Task, TeamMember, BoardLabel } from "@/lib/types";
 import { priorityStyles } from "@/lib/constants";
 import { formatDueDate, dueTone as dueToneUtil } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,8 @@ interface TaskCardProps {
   members: TeamMember[];
   todayKey: string;
   isMoving?: boolean;
+  isDragging?: boolean;
+  setDraggedId: (id: string | null) => void;
 }
 
 export default function TaskCard({
@@ -22,6 +24,8 @@ export default function TaskCard({
   members,
   todayKey,
   isMoving = false,
+  isDragging = false,
+  setDraggedId,
 }: TaskCardProps) {
   const handleTaskClick = () => setDetailTask(task);
 
@@ -35,15 +39,20 @@ export default function TaskCard({
 
   return (
     <article
-      key={task.id}
-      draggable
-      onDragStart={() => {}}
-      onDragEnd={() => {}}
+      draggable={!isMoving}
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", task.id);
+        setDraggedId(task.id);
+      }}
+      onDragEnd={() => setDraggedId(null)}
       onClick={handleTaskClick}
-        className={cn(
-          "group cursor-pointer rounded-lg border border-[#e9e7e4] bg-white p-3 shadow-[0_1px_2px_rgba(55,53,47,0.04)] transition hover:-translate-y-0.5 hover:border-[#d3d1cb] hover:shadow-[0_8px_20px_rgba(55,53,47,0.08)]",
-          isMoving && "task-card-dragging opacity-50 pointer-events-none"
-        )}
+      aria-grabbed={isDragging}
+      className={cn(
+        "group min-w-0 cursor-grab rounded-lg border border-[#e9e7e4] bg-white p-3 shadow-[0_1px_2px_rgba(55,53,47,0.04)] transition hover:-translate-y-0.5 hover:border-[#d3d1cb] hover:shadow-[0_8px_20px_rgba(55,53,47,0.08)] active:cursor-grabbing",
+        isDragging && "task-card-dragging",
+        isMoving && "opacity-50 pointer-events-none"
+      )}
     >
       <div className="mb-2 flex items-center">
         <span
@@ -55,16 +64,16 @@ export default function TaskCard({
           <MoreHorizontal className="h-4 w-4" />
         </button>
       </div>
-      <h3 className="text-[13px] font-semibold leading-5 text-[#37352f]">{task.title}</h3>
+      <h3 className="break-words text-[13px] font-semibold leading-5 text-[#37352f]">{task.title}</h3>
       {task.description && (
-        <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 text-stone-500">{task.description}</p>
+        <p className="mt-1.5 break-words text-[11px] leading-4 text-stone-500 line-clamp-2">{task.description}</p>
       )}
       {taskLabels.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
           {taskLabels.map((label) => (
             <span
               key={label.id}
-              className="rounded px-1.5 py-0.5 text-[9px] font-medium"
+              className="max-w-full break-words rounded px-1.5 py-0.5 text-[9px] font-medium"
               style={{ backgroundColor: `${label.color}22`, color: label.color }}
             >
               {label.name}

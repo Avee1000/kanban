@@ -1,11 +1,9 @@
 "use client";
 
-import { ChevronDown, LayoutGrid, Menu, MoreHorizontal, Tags, Users, Archive, Settings, Loader2 } from "lucide-react";
+import { ChevronDown, LayoutGrid, MoreHorizontal, Tags, Users, Archive, Settings, Loader2 } from "lucide-react";
 
 interface SidebarProps {
-  teamOpen: boolean;
   setTeamOpen: (open: boolean) => void;
-  labelManagerOpen: boolean;
   setLabelManagerOpen: (open: boolean) => void;
   mobileNavOpen: boolean;
   setMobileNavOpen: (open: boolean) => void;
@@ -13,9 +11,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({
-  teamOpen,
   setTeamOpen,
-  labelManagerOpen,
   setLabelManagerOpen,
   mobileNavOpen,
   setMobileNavOpen,
@@ -29,22 +25,22 @@ export default function Sidebar({
         <ChevronDown className="ml-auto h-4 w-4 text-stone-400" />
       </div>
       <nav className="space-y-1">
-        <button className="flex h-10 w-full items-center rounded-lg bg-[#f1f0ef] px-3 text-sm font-medium text-[#37352f]" disabled={loading}>
-          <LayoutGrid className="mr-3 h-4 w-4" /> My Board
+        <button onClick={() => setMobileNavOpen(false)} className="flex h-10 w-full items-center whitespace-nowrap rounded-lg bg-[#f1f0ef] px-3 text-sm font-medium text-[#37352f]" disabled={loading}>
+          <LayoutGrid className="mr-3 h-4 w-4 shrink-0" /> My Board
         </button>
-        <button onClick={() => setTeamOpen(true)} className="flex h-10 w-full items-center rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
-          <Users className="mr-3 h-4 w-4" /> Team
+        <button onClick={() => { setTeamOpen(true); setMobileNavOpen(false); }} className="flex h-10 w-full items-center whitespace-nowrap rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
+          <Users className="mr-3 h-4 w-4 shrink-0" /> Team
         </button>
-        <button onClick={() => setLabelManagerOpen(true)} className="flex h-10 w-full items-center rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
-          <Tags className="mr-3 h-4 w-4" /> Labels
+        <button onClick={() => { setLabelManagerOpen(true); setMobileNavOpen(false); }} className="flex h-10 w-full items-center whitespace-nowrap rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
+          <Tags className="mr-3 h-4 w-4 shrink-0" /> Labels
         </button>
-        <button className="flex h-10 w-full items-center rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
-          <Archive className="mr-3 h-4 w-4" /> Archive
+        <button onClick={() => setMobileNavOpen(false)} className="flex h-10 w-full items-center whitespace-nowrap rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
+          <Archive className="mr-3 h-4 w-4 shrink-0" /> Archive
         </button>
       </nav>
       <div className="absolute bottom-4 left-3 right-3">
-        <button className="flex h-10 w-full items-center rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
-          <Settings className="mr-3 h-4 w-4" /> Settings
+        <button onClick={() => setMobileNavOpen(false)} className="flex h-10 w-full items-center whitespace-nowrap rounded-lg px-3 text-sm text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
+          <Settings className="mr-3 h-4 w-4 shrink-0" /> Settings
         </button>
         <div className="mt-3 flex items-center border-t border-stone-100 px-2 pt-4">
           <div className="grid h-8 w-8 place-items-center rounded-full bg-[#f1f0ef] text-xs font-semibold text-[#787774]">G</div>

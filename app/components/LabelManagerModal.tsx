@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { X, Plus } from "lucide-react";
 import type { BoardLabel } from "@/lib/types";
 import LoadingButton from "./LoadingButton";
@@ -25,7 +24,7 @@ export default function LabelManagerModal({
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-stone-900/25 backdrop-blur-[2px] sm:items-center modal-enter">
       <button className="absolute inset-0" aria-label="Close label manager" onClick={() => setOpen(false)} disabled={creating} />
-      <section role="dialog" aria-modal="true" aria-labelledby="labels-title" className="relative w-full rounded-t-2xl bg-white p-5 shadow-2xl sm:w-[420px] sm:rounded-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="labels-title" className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:w-[420px] sm:rounded-2xl">
         <div className="mb-5 flex items-center">
           <div>
             <h2 id="labels-title" className="text-base font-semibold">Board labels</h2>

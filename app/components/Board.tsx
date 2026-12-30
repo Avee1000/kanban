@@ -13,7 +13,6 @@ interface BoardProps {
   setDetailTask: (task: Task | null) => void;
   setCreateOpen: (open: boolean) => void;
   todayKey: string;
-  nowMs: number;
   labels: BoardLabel[];
   members: TeamMember[];
   loading: boolean;
@@ -29,7 +28,6 @@ export default function Board({
   setDetailTask,
   setCreateOpen,
   todayKey,
-  nowMs,
   labels,
   members,
   loading,
@@ -58,7 +56,6 @@ export default function Board({
           setDetailTask={setDetailTask}
           setCreateOpen={setCreateOpen}
           todayKey={todayKey}
-          nowMs={nowMs}
           labels={labels}
           members={members}
           loading={loading}

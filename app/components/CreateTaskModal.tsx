@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { X, Plus } from "lucide-react";
-import type { Task, TeamMember, BoardLabel, Priority } from "@/lib/types";
+import { X } from "lucide-react";
+import type { TeamMember, BoardLabel } from "@/lib/types";
 import LoadingButton from "./LoadingButton";
 
 interface CreateTaskModalProps {
@@ -108,7 +108,7 @@ export default function CreateTaskModal({
             <div className="mt-1.5 max-h-24 space-y-1 overflow-y-auto rounded-lg border border-stone-200 p-2">
               {members.length ? (
                 members.map((member) => (
-                  <label key={member.id} className="flex items-center gap-2 text-xs text-stone-600">
+                  <label key={member.id} className="flex min-w-0 items-center gap-2 text-xs text-stone-600">
                     <input
                       type="checkbox"
                       checked={createAssignees.includes(member.id)}
@@ -123,7 +123,7 @@ export default function CreateTaskModal({
                       disabled={isSubmitting}
                     />
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: member.color }} />
-                    {member.name}
+                    <span className="min-w-0 truncate">{member.name}</span>
                   </label>
                 ))
               ) : (
@@ -136,7 +136,7 @@ export default function CreateTaskModal({
             <div className="mt-1.5 max-h-24 space-y-1 overflow-y-auto rounded-lg border border-stone-200 p-2">
               {labels.length ? (
                 labels.map((label) => (
-                  <label key={label.id} className="flex items-center gap-2 text-xs text-stone-600">
+                  <label key={label.id} className="flex min-w-0 items-center gap-2 text-xs text-stone-600">
                     <input
                       type="checkbox"
                       checked={createLabels.includes(label.id)}
@@ -151,7 +151,7 @@ export default function CreateTaskModal({
                       disabled={isSubmitting}
                     />
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: label.color }} />
-                    {label.name}
+                    <span className="min-w-0 truncate">{label.name}</span>
                   </label>
                 ))
               ) : (

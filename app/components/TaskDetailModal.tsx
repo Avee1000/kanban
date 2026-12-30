@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { X, Clock3, Check, Trash2 } from "lucide-react";
 import type { Task, TeamMember, BoardLabel, ColumnConfig, Comment, Activity } from "@/lib/types";
-import { formatDueDate, timeAgo } from "@/lib/utils";
-import { priorityStyles } from "@/lib/constants";
+import { timeAgo } from "@/lib/utils";
 import LoadingButton from "./LoadingButton";
 import { SkeletonModal } from "./Skeleton";
+import Spinner from "./Spinner";
 
 interface TaskDetailModalProps {
   task: Task | null;
@@ -56,15 +56,13 @@ export default function TaskDetailModal({
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const taskLabels = task?.labelIds
-    .map((id) => labels.find((label) => label.id === id))
-    .filter((label): label is BoardLabel => Boolean(label)) ?? [];
-
   if (!task) return null;
 
   if (loading) {
     return <SkeletonModal />;
   }
+  const isSubmitting = isSubmittingComment || submittingComment;
+  const isDeletingTask = isDeleting || deletingTaskId === task.id;
 
   const handleSubmitComment = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -88,15 +86,15 @@ export default function TaskDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 modal-enter">
-      <button className="absolute inset-0 bg-stone-900/20 backdrop-blur-[1px]" aria-label="Close task details" onClick={() => setDetailTask(null)} disabled={isSubmittingComment || isDeleting} />
+      <button className="absolute inset-0 bg-stone-900/20 backdrop-blur-[1px]" aria-label="Close task details" onClick={() => setDetailTask(null)} disabled={isSubmitting || isDeletingTask} />
       <aside className="absolute inset-y-0 right-0 w-full overflow-y-auto bg-white shadow-2xl sm:w-[420px]">
         <div className="sticky top-0 z-10 flex h-[64px] items-center border-b border-stone-100 bg-white px-5">
           <span className={`mr-2 h-2 w-2 rounded-full ${columns.find((column) => column.id === task.status)?.dot}`} />
           <div className="relative flex-1">
             <select
               value={task.status}
-              onChange={(event) => onUpdateDetail("status" as never, event.target.value as never)}
-              disabled={isSubmittingComment || isDeleting || updatingTaskId === task.id}
+              onChange={(event) => onUpdateDetail("status", event.target.value)}
+              disabled={isSubmitting || isDeletingTask || updatingTaskId === task.id}
               className="border-0 bg-transparent text-xs font-semibold text-stone-600 outline-none disabled:opacity-50 disabled:cursor-not-allowed pr-8 appearance-none w-full"
             >
               {columns.map((column) => (
@@ -107,13 +105,13 @@ export default function TaskDetailModal({
             </select>
             {updatingTaskId === task.id && (
               <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
-                <span className="h-4 w-4 animate-spin border-2 border-stone-300 border-t-[#37352f] rounded-full" />
+                <Spinner size="sm" className="pointer-events-none" />
               </div>
             )}
           </div>
           <button
             onClick={() => setDetailTask(null)}
-            disabled={isSubmittingComment || isDeleting || updatingTaskId === task.id}
+            disabled={isSubmitting || isDeletingTask || updatingTaskId === task.id}
             className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-stone-400 hover:bg-stone-100 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <X className="h-4 w-4" />
@@ -128,12 +126,12 @@ export default function TaskDetailModal({
                 setDetailTask(nextTask);
               }}
               onBlur={(event) => onSaveDetailText("title", event.target.value)}
-              disabled={isSubmittingComment || isDeleting || updatingTaskId === task.id}
-              className="w-full border-0 text-xl font-semibold tracking-tight outline-none disabled:opacity-50 disabled:cursor-not-allowed pr-8"
+              disabled={isSubmitting || isDeletingTask || updatingTaskId === task.id}
+              className="w-full min-w-0 border-0 pr-8 text-xl font-semibold tracking-tight outline-none disabled:opacity-50 disabled:cursor-not-allowed"
             />
             {updatingTaskId === task.id && (
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                <span className="h-4 w-4 animate-spin border-2 border-stone-300 border-t-[#37352f] rounded-full" />
+                <Spinner size="sm" className="pointer-events-none" />
               </div>
             )}
           </div>
@@ -144,7 +142,7 @@ export default function TaskDetailModal({
                 <select
                   value={task.priority}
                   onChange={(event) => onUpdateDetail("priority", event.target.value)}
-                  disabled={isSubmittingComment || isDeleting || updatingTaskId === task.id}
+                  disabled={isSubmitting || isDeletingTask || updatingTaskId === task.id}
                   className="mt-1.5 h-9 w-full rounded-lg border border-stone-200 px-2 text-sm text-stone-700 disabled:opacity-50 disabled:cursor-not-allowed pr-8 appearance-none"
                 >
                   <option value="low">Low</option>
@@ -153,7 +151,7 @@ export default function TaskDetailModal({
                 </select>
                 {updatingTaskId === task.id && (
                   <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <span className="h-4 w-4 animate-spin border-2 border-stone-300 border-t-[#37352f] rounded-full" />
+                    <Spinner size="sm" className="pointer-events-none" />
                   </div>
                 )}
               </div>
@@ -165,12 +163,12 @@ export default function TaskDetailModal({
                   type="date"
                   value={task.due_date ?? ""}
                   onChange={(event) => onUpdateDetail("due_date", event.target.value)}
-                  disabled={isSubmittingComment || isDeleting || updatingTaskId === task.id}
+                  disabled={isSubmitting || isDeletingTask || updatingTaskId === task.id}
                   className="mt-1.5 h-9 w-full rounded-lg border border-stone-200 px-2 text-sm text-stone-700 disabled:opacity-50 disabled:cursor-not-allowed pr-8"
                 />
                 {updatingTaskId === task.id && (
                   <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <span className="h-4 w-4 animate-spin border-2 border-stone-300 border-t-[#37352f] rounded-full" />
+                    <Spinner size="sm" className="pointer-events-none" />
                   </div>
                 )}
               </div>
@@ -188,19 +186,19 @@ export default function TaskDetailModal({
                 onBlur={(event) => onSaveDetailText("description", event.target.value)}
                 rows={5}
                 placeholder="Add a description..."
-                disabled={isSubmittingComment || isDeleting || updatingTaskId === task.id}
+                disabled={isSubmitting || isDeletingTask || updatingTaskId === task.id}
                 className="mt-1.5 w-full resize-none rounded-lg border border-stone-200 px-3 py-2.5 text-sm leading-6 outline-none focus:border-[#9b9a97] disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {updatingTaskId === task.id && (
                 <div className="absolute right-3 top-3 pointer-events-none">
-                  <span className="h-4 w-4 animate-spin border-2 border-stone-300 border-t-[#37352f] rounded-full" />
+                  <Spinner size="sm" className="pointer-events-none" />
                 </div>
               )}
             </div>
           </label>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <fieldset className="min-w-0" disabled={isSubmittingComment || isDeleting}>
+            <fieldset className="min-w-0" disabled={isSubmitting || isDeletingTask}>
               <legend className="text-xs font-medium text-stone-500">Assignees</legend>
               <div className="mt-1.5 max-h-28 space-y-1.5 overflow-y-auto rounded-lg border border-stone-200 p-2">
                 {members.length ? (
@@ -208,16 +206,16 @@ export default function TaskDetailModal({
                       const relationKey = `${task.id}-assignee-${member.id}`;
                       const isToggling = togglingRelationId === relationKey;
                       return (
-                        <label key={member.id} className="flex items-center gap-2 text-xs text-stone-600">
+                        <label key={member.id} className="flex min-w-0 items-center gap-2 text-xs text-stone-600">
                           <input
                             type="checkbox"
                             checked={task.assigneeIds.includes(member.id)}
                             onChange={() => onToggleTaskRelation(task.id, "assignee", member.id)}
-                            disabled={isSubmittingComment || isDeleting || isToggling}
+                            disabled={isSubmitting || isDeletingTask || isToggling}
                           />
-                          {isToggling && <span className="h-3 w-3 animate-spin border-2 border-stone-300 border-t-[#37352f] rounded-full" />}
-                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: member.color }} />
-                          {member.name}
+                          {isToggling && <Spinner size="sm" className="h-3 w-3 shrink-0" />}
+                          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: member.color }} />
+                          <span className="min-w-0 truncate">{member.name}</span>
                         </label>
                       );
                     })
@@ -228,7 +226,7 @@ export default function TaskDetailModal({
                 )}
               </div>
             </fieldset>
-            <fieldset className="min-w-0" disabled={isSubmittingComment || isDeleting}>
+            <fieldset className="min-w-0" disabled={isSubmitting || isDeletingTask}>
               <legend className="text-xs font-medium text-stone-500">Labels</legend>
               <div className="mt-1.5 max-h-28 space-y-1.5 overflow-y-auto rounded-lg border border-stone-200 p-2">
                 {labels.length ? (
@@ -236,16 +234,16 @@ export default function TaskDetailModal({
                       const relationKey = `${task.id}-label-${label.id}`;
                       const isToggling = togglingRelationId === relationKey;
                       return (
-                        <label key={label.id} className="flex items-center gap-2 text-xs text-stone-600">
+                        <label key={label.id} className="flex min-w-0 items-center gap-2 text-xs text-stone-600">
                           <input
                             type="checkbox"
                             checked={task.labelIds.includes(label.id)}
                             onChange={() => onToggleTaskRelation(task.id, "label", label.id)}
-                            disabled={isSubmittingComment || isDeleting || isToggling}
+                            disabled={isSubmitting || isDeletingTask || isToggling}
                           />
-                          {isToggling && <span className="h-3 w-3 animate-spin border-2 border-stone-300 border-t-[#37352f] rounded-full" />}
-                          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: label.color }} />
-                          {label.name}
+                          {isToggling && <Spinner size="sm" className="h-3 w-3 shrink-0" />}
+                          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: label.color }} />
+                          <span className="min-w-0 truncate">{label.name}</span>
                         </label>
                       );
                     })
@@ -266,7 +264,7 @@ export default function TaskDetailModal({
                 {taskActivity.map((item) => (
                   <div key={item.id} className="flex gap-2 text-xs">
                     <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-stone-400" />
-                    <p className="text-stone-600">
+                    <p className="min-w-0 break-words text-stone-600">
                       {item.details ?? item.action}
                       <span className="ml-1.5 text-[10px] text-stone-400">· {timeAgo(item.created_at, nowMs)}</span>
                     </p>
@@ -282,8 +280,8 @@ export default function TaskDetailModal({
               {taskComments.map((comment) => (
                 <div key={comment.id} className="flex gap-2.5">
                   <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#f1f0ef] text-[9px] font-bold text-[#787774]">G</div>
-                  <div className="flex-1 rounded-lg bg-stone-50 px-3 py-2">
-                    <p className="text-xs leading-5 text-stone-700">{comment.body}</p>
+                  <div className="min-w-0 flex-1 rounded-lg bg-stone-50 px-3 py-2">
+                    <p className="break-words text-xs leading-5 text-stone-700">{comment.body}</p>
                     <p className="mt-1 text-[10px] text-stone-400">
                       {new Date(comment.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                     </p>
@@ -296,12 +294,12 @@ export default function TaskDetailModal({
                 value={newComment}
                 onChange={(event) => setNewComment(event.target.value)}
                 placeholder="Write a comment..."
-                disabled={isSubmittingComment}
-                className="h-10 flex-1 rounded-lg border border-stone-200 px-3 text-sm outline-none focus:border-[#9b9a97] disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={isSubmitting}
+                className="h-10 min-w-0 flex-1 rounded-lg border border-stone-200 px-3 text-sm outline-none focus:border-[#9b9a97] disabled:opacity-50 disabled:cursor-not-allowed"
               />
               <LoadingButton
                 type="submit"
-                loading={isSubmittingComment}
+                loading={isSubmitting}
                 loadingText="Posting..."
                 className="h-10 w-10 grid place-items-center rounded-lg bg-[#37352f] text-white hover:bg-[#2f2e29] disabled:opacity-50 disabled:cursor-not-allowed"
               >
@@ -312,7 +310,7 @@ export default function TaskDetailModal({
 
           <LoadingButton
             onClick={handleDeleteTask}
-            loading={isDeleting}
+            loading={isDeletingTask}
             loadingText="Deleting..."
             className="mt-8 flex h-9 items-center rounded-lg px-2 text-xs font-medium text-rose-500 hover:bg-rose-50"
           >
