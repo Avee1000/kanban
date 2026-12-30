@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7fb;
-  --foreground: #202230;
+  --background: #fbfaf9;
+  --foreground: #37352f;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -10,12 +11,35 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --animate-wave: wave 1.5s ease-in-out infinite;
+  --animate-spin: spin 1s linear infinite;
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes wave {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
   }
 }
 
@@ -34,5 +58,52 @@ select {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d8dbe5 transparent;
+  scrollbar-color: #d3d1cb transparent;
+}
+
+/* Loading state utilities */
+.loading-overlay {
+  @apply fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm;
+}
+
+.loading-spinner {
+  @apply animate-spin text-[#37352f];
+}
+
+.skeleton-wave {
+  @apply bg-gradient-to-r from-stone-200 via-stone-100 to-stone-200 bg-[length:200%_100%] animate-wave;
+}
+
+.skeleton-pulse {
+  @apply bg-stone-200 animate-pulse;
+}
+
+/* Button loading states */
+.btn-loading {
+  @apply relative overflow-hidden;
+}
+
+.btn-loading .btn-text {
+  @apply transition-opacity duration-200;
+}
+
+.btn-loading.loading .btn-text {
+  @apply opacity-0;
+}
+
+.btn-loading .btn-spinner {
+  @apply absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200;
+}
+
+.btn-loading.loading .btn-spinner {
+  @apply opacity-100;
+}
+
+/* Task card drag */
+.task-card-dragging {
+  @apply rotate-2 shadow-[0_20px_40px_rgba(55,53,47,0.15)] z-50;
+}
+
+.column-drag-over {
+  @apply bg-stone-100/50 border-stone-300;
 }
