@@ -45,7 +45,7 @@ export default function CreateTaskModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-stone-900/25 backdrop-blur-[2px] sm:items-center modal-enter">
       <button className="absolute inset-0" aria-label="Close create task" onClick={() => setOpen(false)} />
-      <form onSubmit={handleSubmit} className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:w-[440px] sm:rounded-2xl">
+      <form onSubmit={handleSubmit} className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:w-110 sm:rounded-2xl">
         <div className="mb-5 flex items-center">
           <h2 className="text-base font-semibold">Create new task</h2>
           <button

@@ -512,7 +512,7 @@ export default function Home() {
       />
       {mobileNavOpen && <button aria-label="Close menu" className="fixed inset-0 z-30 bg-stone-900/20 lg:hidden" onClick={() => setMobileNavOpen(false)} />}
 
-      <main className="lg:ml-[220px]">
+      <main className="lg:ml-55">
         <Header
           search={search}
           setSearch={setSearch}
