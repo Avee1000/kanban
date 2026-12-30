@@ -61,12 +61,14 @@ export default function Home() {
   useEffect(() => {
     if (!supabase) return;
 
+    let active = true;
     let channel: ReturnType<typeof supabase.channel> | null = null;
 
     async function initialize() {
       setLoading(true);
       setError("");
       const { data: sessionData, error: sessionError } = await supabase!.auth.getSession();
+      if (!active) return;
       if (sessionError) {
         setError(sessionError.message);
         setLoading(false);
@@ -74,6 +76,7 @@ export default function Home() {
       }
       if (!sessionData.session) {
         const { error: authError } = await supabase!.auth.signInAnonymously();
+        if (!active) return;
         if (authError) {
           setError(authError.message);
           setLoading(false);
@@ -82,6 +85,7 @@ export default function Home() {
       }
 
       const { data: authData } = await supabase!.auth.getUser();
+      if (!active) return;
       if (!authData.user) {
         setError("Could not create a guest session.");
         setLoading(false);
@@ -97,6 +101,7 @@ export default function Home() {
         supabase!.from("task_labels").select("task_id, label_id"),
       ]);
 
+      if (!active) return;
       const loadError = taskResult.error ?? memberResult.error ?? labelResult.error ?? assigneeResult.error ?? taskLabelResult.error;
       if (loadError) setError(loadError.message);
       if (memberResult.data) setMembers(memberResult.data as TeamMember[]);
@@ -120,7 +125,9 @@ export default function Home() {
 
       channel = supabase!.channel("task-board")
         .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => {
+          if (!active) return;
           supabase!.from("tasks").select("*").order("created_at", { ascending: false }).then(({ data: refreshed, error: refreshError }) => {
+            if (!active) return;
             if (refreshError) setError(refreshError.message);
             if (refreshed) setTasks((current) => refreshed.map((task) => ({
               ...(task as Omit<Task, "assigneeIds" | "labelIds">),
@@ -132,8 +139,13 @@ export default function Home() {
         .subscribe();
     }
 
-    initialize();
+    initialize().catch((initializeError: unknown) => {
+      if (!active) return;
+      setError(initializeError instanceof Error ? initializeError.message : "Failed to initialize the task board.");
+      setLoading(false);
+    });
     return () => {
+      active = false;
       if (channel) supabase!.removeChannel(channel);
     };
   }, []);

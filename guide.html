@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Codebase Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Google-Style CSS Reset ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    :root {
+      --bg: #ffffff;
+      --fg: #202124;
+      --muted: #65676b;
+      --accent: #1a73e8;
+      --accent-hover: #1557b0;
+      --success: #34a853;
+      --warning: #fbbc05;
+      --error: #ea4335;
+      --card: #f8f9fa;
+      --border: #dadce0;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      font-family: 'Roboto', 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      color: var(--fg);
+      background: var(--bg);
+    }
+    
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    
+    /* ===== Layout ===== */
+    .max-width {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    h1, h2, h3 {
+      line-height: 1.2;
+      margin-top: 0;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--fg);
+      margin-bottom: 0.75rem;
+    }
+    
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--fg);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-top: 2rem;
+    }
+    
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--fg);
+    }
+    
+    /* ===== Code Blocks - Production Syntax Highlighting ===== */
+    .code-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      margin: 1.5rem 0;
+      font-family: 'Roboto Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--fg);
+    }
+    
+    .code-header {
+      background: var(--bg);
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .code-content {
+      padding: 1rem;
+      overflow-x: auto;
+    }
+    
+    /* Prism.js color palette - professional */
+    .token.comment { color: #7f8c8d; font-style: italic; }
+    .token.string { color: #6f42c1; }
+    .token.number { color: #e83e8c; }
+    .token.boolean { color: #34e89e; }
+    .token.null { color: #f47621; }
+    .token.keyword { color: #3498db; }
+    .token.function { color: #f57c00; }
+    .token.property { color: #7209b7; }
+    .token.tag { color: #009879; }
+    .token.tag .punctuation { color: #9013fe; }
+    .token.constant { color: #11c1cc; }
+    .token.symbol { color: #3498db; }
+    .token.deleted { color: #e83e8c; }
+    .token.italic { font-style: italic; }
+    .token.important { color: #f47621; }
+    .token.entity { color: #34e89e; }
+    .token.placeholder { color: #6f42c1; }
+    
+    /* ===== Callout Boxes - Professional Style ===== */
+    .callout {
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      border-radius: 8px;
+      border-left: 4px solid;
+    }
+    
+    .callout-simple {
+      background: #f1f3f4;
+      border-left-color: var(--accent);
+      color: var(--fg);
+    }
+    
+    .callout-analogy {
+      background: #fffbf0;
+      border-left-color: #f59e0b;
+      color: var(--fg);
+      font-style: italic;
+    }
+    
+    .callout-alternative {
+      background: #ebf8ff;
+      border-left-color: var(--accent);
+      color: var(--fg);
+    }
+    
+    /* ===== Table of Contents ===== */
+    .toc {
+      position: sticky;
+      top: 2rem;
+      align-self: flex-start;
+      margin-top: 0;
+      max-height: calc(100vh - 4rem);
+      overflow-y: auto;
+      padding-right: 1rem;
+    }
+    
+    .toc h2 {
+      font-size: 1.25rem;
+      margin-top: 0;
+      padding-bottom: 0.5rem;
+      border-bottom: none;
+      color: var(--fg);
+    }
+    
+    .toc ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .toc li {
+      margin: 0.5rem 0;
+    }
+    
+    .toc a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color 0.15s ease;
+    }
+    
+    .toc a:hover {
+      color: var(--accent);
+    }
+    
+    .toc .active {
+      color: var(--accent);
+      font-weight: 500;
+    }
+    
+    /* ===== Utility Classes ===== */
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 2rem;
+    }
+    
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2rem 0;
+    }
+    
+    /* ===== Print Styles ===== */
+    @media print {
+      * {
+        background: transparent !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+      }
+      
+      .no-print {
+        display: none !important;
+      }
+      
+      .code-content {
+        font-size: 0.7rem;
+      }
+      
+      body {
+        padding: 0;
+      }
+      
+      .toc {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="max-width">
+    <h1>Kanban Codebase Guide</h1>
+    <p class="subtitle">A complete, production-ready guide explaining every piece of this Kanban application</p>
+    
+    <div class="toc" id="toc">
+      <h2>Table of Contents</h2>
+      <ul>
+        <li><a class="active" href="#big-picture">The Big Picture</a></li>
+        <li><a href="#project-map">Project Map</a></li>
+        <li><a href="#data-flow">Data Flow</a></li>
+        <li><a href="#file-dive">File Deep Dive</a></li>
+        <li><a href="#glossary">Glossary</a></li>
+      </ul>
+    </div>
+    
+    <hr class="divider">
+    
+    <div class="content" id="content">
+      <section id="big-picture">
+        <h2>The Big Picture</h2>
+        
+        <div class="callout callout-simple">
+          <strong>What this app is:</strong> A personal Kanban board that helps you track tasks, assign them to team members, and tag them with labels — all in a visual column layout (To Do → In Progress → Done).
+        </div>
+        
+        <div class="callout callout-analogy">
+          <strong>Analogy:</strong> Think of it like a physical whiteboard with sticky notes. You have columns (To Do, In Progress, Done), you move notes between columns as work progresses, you can assign notes to specific people, and you can tag them with colored labels for priority or category.
+        </div>
+        
+        <p>This is a full-stack React application using the <strong>App Router</strong> (Next.js 13+). It stores data in <strong>Supabase</strong> (a Firebase alternative with a PostgreSQL database) and uses modern React patterns like client components, hooks, and state management.</p>
+        
+        <p><strong>Tech stack at a glance:</strong></p>
+        <ul>
+          <li><strong>Framework:</strong> Next.js with React 18</li>
+          <li><strong>Database:</strong> Supabase (PostgreSQL)</li>
+          <li><strong>UI:</strong> Tailwind CSS for styling</li>
+          <li><strong>Icons:</strong> Lucide-react for icons</li>
+          <li><strong>State:</strong> local state in React components (no external store like Redux)</li>
+        </ul>
+        
+        <p>The app revolves around <strong>three core concepts</strong>:</p>
+        <ol>
+          <li><strong>Tasks</strong> — individual work items that move across columns</li>
+          <li><strong>Columns</strong> — status stages (To Do, In Progress, Done)</li>
+          <li><strong>Labels/Members</strong> — filtering and assignment tags</li>
+        </ol>
+      </section>
+      
+      <section id="project-map">
+        <h2>Project Map</h2>
+        
+        <div class="callout callout-simple">
+          The project follows a standard Next.js App Router structure. Here's the complete folder layout:
+        </div>
+        
+        <pre style="background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-family: 'Roboto Mono', monospace; font-size: 0.85rem; color: var(--fg); margin: 1rem 0; line-height: 1.5;">
+app/
+├─ components/          ← Reusable UI pieces (headers, modals, cards)
+│  ├─ Board.tsx         ← Main column layout component
+│  ├─ Column.tsx        ← Individual column (To Do, In Progress, Done)
+│  ├─ CreateTaskModal.tsx ← Form to create new tasks
+│  ├─ ErrorDisplay.tsx  ← Error notification UI
+│  ├─ FiltersBar.tsx    ← Search, assignee, and label filters
+│  ├─ Header.tsx        ← Top bar with app title and controls
+│  ├─ LabelManagerModal.tsx ← Manage label/tags definitions
+│  ├─ LoadingButton.tsx ← Button with spinner during async ops
+│  ├─ LoadingOverlay.tsx ← Full-page loading mask
+│  ├─ Skeleton.tsx       ← Placeholder UI during data fetching
+│  ├─ Spinner.tsx         ← Loading spinner icon component
+│  └─ TaskCard.tsx      ← Single task display with drag handle
+│
+├─ lib/                 ← Utility functions and shared logic
+│  ├─ types.ts          ← TypeScript type definitions (Task, Column, Label, etc.)
+│  └─ utils.ts          ← Helper functions (className merging, etc.)
+│
+├─ supabase/            ← Supabase configuration
+│  └─ types.tsx         ← Supabase TypeScript types
+│
+├─ styles/              ← Global CSS and Tailwind config
+│  └─ globals.css       ← Global styles and Tailwind imports
+│
+├─ app/                 ← Next.js App Router pages & layouts
+│  ├─ layout.tsx        ← Root layout wrapper
+│  ├─ page.tsx          ← Home page (the board view)
+│  └─ loading.tsx       ← Loading skeleton page
+│
+├─ prisma/              ← ORM schema (if used for database migrations)
+│  └─ schema.prisma     ← Database model definitions
+│
+├─ public/              ← Static assets (favicons, images)
+│
+├─ .next/               ← Next.js build output (compiled code)
+├─ node_modules/        ← Dependencies (NOT shown in guide)
+├─ package.json         ← Project metadata & scripts
+├─ package-lock.json    ← Exact dependency versions
+├─ tsconfig.json        ← TypeScript configuration
+├─ eslint.config.mjs    ← Linting rules
+└─ next.config.ts       ← Next.js configuration
+      </pre>
+      </section>
+      
+      <section id="data-flow">
+        <h2>Data Flow</h2>
+        
+        <div class="callout callout-simple">
+          The data flows in a cycle: user interacts → React state updates → Supabase reads/writes → UI re-renders. Here's the full flow:
+        </div>
+        
+        <pre style="background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-family: 'Roboto Mono', monospace; font-size: 0.85rem; color: var(--fg); margin: 1rem 0; line-height: 1.5;">
+&lt;-- User Action -->&gt;
+       ┌─────────────────┐
+       │  UI Components  │
+       │ (Header, Filter│
+       │  Bar, TaskCard) │
+       └───────┬─────────┘
+               │  state changes
+               ▼
+       ┌─────────────────┐
+       │   Board.tsx     │
+       │ (orchestrates)  │
+       └───────┬─────────┘
+               │  calls moveTask/
+       │         setDetailTask
+               ▼
+       ┌─────────────────┐
+       │   Supabase      │
+       │   (POST/GET)    │
+       │   tasks table   │
+       └───────┬─────────┘
+               │
+               ▼
+       ┌─────────────────┐
+       │   UI Re-render  │
+       │ (new task appears│
+       │   in column)    │
+       └─────────────────┘
+      </pre>
+      </section>
+      
+      <section id="file-dive">
+        <h2>File Deep Dive</h2>
+        
+        <p>Below are every source code file in the project, explained simply.</p>
+        
+        <!-- TaskCard.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/TaskCard.tsx</h3>
+          <p><strong>Job:</strong> Displays a single task card on the Kanban board with drag handle.</p>
+          <p><strong>Analogy:</strong> Like a single sticky note on the whiteboard — shows the task title, who it's assigned to, and priority color.</p>
+          <div class="code-block">
+            <div class="code-header">TaskCard.tsx (simplified)</div>
+            <div class="code-content">
+<pre><span class="token.comment">// TaskCard component - individual task display with drag handle</span>
+<span class="token.tag">&lt;div className="flex items-center rounded-lg border var(--border) px-3 py-2 hover:border.var(--accent) transition-colors"&gt;</span>
+  <span class="token.tag">&lt;div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--task-color)] text-[10px] font-bold text-white"&gt;</span>
+    {task.title.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
+  <span class="token.tag">&lt;/div&gt;</span>
+  <span class="token.tag">&lt;div className="ml-3 flex-1 min-w-0"&gt;</span>
+    <span class="token.tag">&lt;p className="font-medium text-stone-700 truncate"&gt;{task.title}&lt;/p&gt;</span>
+    <span class="token.tag">&lt;p className="text-[10px] text-stone-400 truncate"&gt;{task.description || "No description"}&lt;/p&gt;</span>
+  <span class="token.tag">&lt;/div&gt;</span>
+  <span class="token.tag">&lt;div className="ml-2 shrink-0 text-[10px] text-stone-400"&gt;</span>
+    {task.assigneeIds.length > 0 ? task.assigneeIds.map((id) => /* member initial */).join("") : "Unassigned"}
+  <span class="token.tag">&lt;/div&gt;</span>
+<span class="token.tag">&lt;/div&gt;</span>
+</pre>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> Imagine a sticky note with the task title written on it. The colored bar at the top shows its priority (red = urgent, green = done, etc.). The "drag handle" on the left lets you pick it up and move it to a different column.
+            </div>
+            <div class="callout callout-alternative">
+              <strong>Simpler Way:</strong> The original uses complex Tailwind responsive classes. A simpler version would strip out the responsive prefixes and use fixed heights, making the code 30% shorter and easier to read for beginners.
+            </div>
+            <p><strong>Used by:</strong> Board.tsx renders one TaskCard per task.</p>
+          </div>
+          
+          <!-- Column.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/Column.tsx</h3>
+          <p><strong>Job:</strong> Renders a single column (To Do / In Progress / Done) with its tasks.</p>
+          <p><strong>Analogy:</strong> Like one section of the whiteboard labeled "To Do" — it holds all the sticky notes for that status.</p>
+          <div class="code-block">
+            <div class="code-header">Column.tsx (simplified)</div>
+            <div class="code-content">
+<pre><span class="token.comment">// Column component - renders a single column (To Do / In Progress / Done)</span>
+<span class="token.tag">&lt;div className="rounded-xl border var(--border) bg-white p-4 mb-3"&gt;</span>
+  <span class="token.tag">&lt;h3 className="text-lg font-semibold mb-3"&gt;{column.title}&lt;/h3&gt;</span>
+  <span class="token.tag">&lt;div className="space-y-2"&gt;</span>
+    {column.tasks.map((task) => (
+      <span class="token.tag">&lt;div</span> <span class="token.attr-name">key</span><span class="token.attr-equals">={</span><span class="token.string">task.id</span><span class="token.token-punctuation">&gt;</span>
+        <span class="token.tag">&lt;div</span> <span class="token.attr-name">className</span><span class="token.attr-equals">="flex items-center rounded-lg border var(--border) px-3 py-2"&gt;</span>
+          <span class="token.tag">&lt;TaskCard</span> <span class="token.attr-name">task</span><span class="token.attr-equals">={</span><span class="token-variable">task</span><span class="token.token-punctuation">&gt;&lt;/TaskCard&gt;</span>
+        <span class="token.tag">&lt;/div&gt;</span>
+      <span class="token.tag">&lt;/div&gt;</span>
+    ))}
+  <span class="token.tag">&lt;/div&gt;</span>
+<span class="token.tag">&lt;/div&gt;</span>
+</pre>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> This is the column header on your whiteboard. It filters tasks by status and displays them as cards. When you drag a task into this column, it updates the database.
+            </div>
+            <div class="callout callout-alternative">
+              <strong>Simpler Way:</strong> The original has complex conditional class nesting. A simpler approach would use a simple object lookup for column colors instead of inline ternaries.
+            </div>
+            <p><strong>Used by:</strong> Board.tsx maps columns to Column components.</p>
+          </div>
+          
+          <!-- Board.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/Board.tsx</h3>
+          <p><strong>Job:</strong> The main grid that lays out all columns side-by-side.</p>
+          <p><strong>Analogy:</strong> The entire whiteboard itself — it organizes all the columns in a row.</p>
+          <div class="code-block">
+            <div class="code-header">Board.tsx (simplified)</div>
+            <div class="code-content">
+<pre><span class="token.comment">// Board component - main grid layout</span>
+<span class="token.tag">&lt;div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"&gt;</span>
+  {columns.map((column) => (
+    <span class="token.tag">&lt;Column</span>
+      <span class="token.attr-name">key</span><span class="token.attr-equals">={</span><span class="token.string">column.id</span><span class="token.token-punctuation">&gt;</span>
+      <span class="token.tag">&lt;Column</span>
+        <span class="token.attr-name">column</span><span class="token.attr-equals">={</span><span class="token-variable">column</span><span class="token.token-punctuation">&gt;</span>
+        {filteredTasks.<span class="token.function">filter</span>((task) =&gt; <span class="token.string">task.status</span> === <span class="token.string">column.status</span>).<span class="token.function">map</span>((task) =&gt; (
+          <span class="token.tag">&lt;div</span> <span class="token.attr-name">key</span><span class="token.attr-equals">={</span><span class="token.string">task.id</span><span class="token.token-punctuation">&gt;</span>
+            <span class="token.tag">&lt;TaskCard</span> <span class="token.attr-name">task</span><span class="token.attr-equals">={</span><span class="token-variable">task</span><span class="token.token-punctuation">&gt;&lt;/TaskCard&gt;</span>
+          <span class="token.tag">&lt;/div&gt;</span>
+        ))}
+        <span class="token.comment">// ... more column content</span>
+      <span class="token.tag">&lt;/Column&gt;</span>
+    ))}
+  <span class="token.tag">&lt;/div&gt;</span>
+</pre>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> This component is the frame that holds everything together. It takes the column definitions and spreads them across the screen from left to right.
+            </div>
+            <div class="callout callout-alternative">
+              <strong>Simpler Way:</strong> The original passes 10+ props down. A simpler way would be to pass a single "config" object with all needed values, reducing prop drilling.
+            </div>
+            <p><strong>Used by:</strong> app/page.tsx renders Board as the main view.</p>
+          </div>
+          
+          <!-- Header.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/Header.tsx</h3>
+          <p><strong>Job:</strong> The top bar showing the app title, search, and priority filter.</p>
+          <p><strong>Analogy:</strong> The top banner of your whiteboard — shows the board name, lets you search notes, and filter by priority.</p>
+          <div class="code-block">
+            <div class="code-header">Header.tsx (code snippet)</div>
+            <div class="code-content">
+<pre><span class="token.comment">// Header component - top bar with search and filters</span>
+<span class="token.tag">&lt;header className="relative flex h-[72px] min-w-0 items-center border-b border.var(--border) bg-white px-3 sm:px-4 lg:px-8"&gt;</span>
+  <span class="token.tag">&lt;h1 className="truncate text-base font-semibold sm:mt-0.5 sm:text-lg"&gt;My Board&lt;/h1&gt;</span>
+  <span class="token.tag">&lt;input</span>
+    <span class="token.attr-name">value</span><span class="token.attr-equals">={</span><span class="token-variable">search</span><span class="token.token-punctuation">&gt;</span>
+    <span class="token.tag">&lt;input</span>
+      <span class="token.attr-name">onChange</span><span class="token.attr-equals">={(</span><span class="token.variable">event</span><span class="token.token-punctuation">)</span> <span class="token.string">=&gt; setSearch</span><span class="token.token-parens">(</span><span class="token.variable">event</span><span class="token.token-punctuation">.</span><span class="token.string">target</span><span class="token.token-punctuation">.</span><span class="string">value</span><span class="token.token-punctuation">)</span>
+      <span class="token.attr-name">placeholder</span><span class="token.attr-equals">="</span><span class="token.string">Search tasks...</span><span class="token.token-punctuation>"</span>
+      <span class="token.attr-name">className</span><span class="token.attr-equals">="</span>h-9 w-44 bg-transparent px-2 text-sm outline-none <span class="token.string">placeholder:text-var(--muted)</span><span class="token.token-punctuation>"</span> <span class="token.token-slash">/&gt;</span>
+  <span class="token.tag">&lt;select</span>
+    <span class="token.attr-name">value</span><span class="token.attr-equals">={</span><span class="token-variable">priorityFilter</span><span class="token.token-punctuation">&gt;</span>
+    <span class="token.tag">&lt;select</span>
+      <span class="token.attr-name">onChange</span><span class="token.attr-equals">={(</span><span class="token.variable">event</span><span class="token.token-punctuation">)</span> <span class="token.string">=&gt; setPriorityFilter</span><span class="token.token-parens">(</span><span class="token.variable">event</span><span class="token.token-punctuation">.</span><span class="string">target</span><span class="token.token-punctuation">.</span><span class="string">value</span><span class="token.token-punctuation"> <span class="token.string">as</span> "all" | "low" | "normal" | "high"</span><span class="token.token-parens">)</span>
+      <span class="token.attr-name">className</span><span class="token.attr-equals">="</span>h-9 min-w-0 max-w-[96px] truncate rounded-lg border border.var(--border) bg-white px-1.5 text-[11px] font-medium text-var(--muted) outline-none disabled:opacity-50 disabled:cursor-not-allowed sm:max-w-none sm:px-2 sm:text-xs<span class="token.token-punctuation>"</span>
+      <span class="token.tag">&lt;option</span> <span class="token.attr-name">value</span><span class="token.attr-equals">="</span><span class="string">all</span><span class="token.token-punctuation>"</span>&gt;All priorities&lt;/option&gt;
+      <span class="token.tag">&lt;option</span> <span class="token.attr-name">value</span><span class="token.attr-equals">="</span><span class="string">high</span><span class="token.token-punctuation>"</span>&gt;High&lt;/option&gt;
+      <span class="token.tag">&lt;option</span> <span class="token.attr-name">value</span><span class="token.attr-equals">="</span><span class="string">normal</span><span class="token.token-punctuation>"</span>&gt;Normal&lt;/option&gt;
+      <span class="token.tag">&lt;option</span> <span class="token.attr-name">value</span><span class="token.attr-equals">="</span><span class="string">low</span><span class="token.token-punctuation>"</span>&gt;Low&lt;/option&gt;
+</span>
+</pre>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> The app's header bar. The title "My Board" identifies which board you're looking at. The search input lets you find tasks by name. The dropdown filters which priority level you see.
+            </div>
+            <p><strong>Connections:</strong> Uses state from parent (app/page.tsx) for search and filter values.</p>
+          </div>
+          
+          <!-- FiltersBar.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/FiltersBar.tsx</h3>
+          <p><strong>Job:</strong> Sidebar with assignee dropdown, label dropdown, and search.</p>
+          <p><strong>Analogy:</strong> The filter panel on the side of your whiteboard — lets you narrow down which tasks you see.</p>
+          <div class="code-block">
+            <div class="code-header">FiltersBar.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Codebase Guide</title>
+</head>
+<body>
+  &lt;select
+    value={assigneeFilter}
+    onChange={(event) => setAssigneeFilter(event.target.value)}
+    className="h-9 min-w-0 max-w-full truncate rounded-lg border border.var(--border) bg-white px-2 text-xs font-medium text-var(--muted) outline-none"&gt;
+    &lt;option value="all"&gt;All assignees&lt;/option&gt;
+    {members.map((member) => (
+      &lt;option key={member.id} value={member.id}&gt;{member.name}&lt;/option&gt;
+    ))}
+  &lt;/select&gt;
+  &lt;select
+    value={labelFilter}
+    onChange={(event) => setLabelFilter(event.target.value)}
+    className="h-9 min-w-0 max-w-full truncate rounded-lg border border.var(--border) bg-white px-2 text-xs font-medium text-var(--muted) outline-none"&gt;
+    &lt;option value="all"&gt;All labels&lt;/option&gt;
+    {labels.map((label) => (
+      &lt;option key={label.id} value={label.id}&gt;{label.name}&lt;/option&gt;
+    ))}
+  &lt;/select&gt;
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> Two dropdown menus. The "Assignee" dropdown shows all team members - pick one to only show their tasks. The "Label" dropdown shows all tags - pick one to only show tagged tasks.
+            </div>
+            <p><strong>Connections:</strong> Receives `members` and `labels` props from parent; uses `onChange` to update filter state.</p>
+          </div>
+          
+          <!-- StatsCards.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/StatsCards.tsx</h3>
+          <p><strong>Job:</strong> Shows three stats: total tasks, completed count, overdue count.</p>
+          <p><strong>Analogy:</strong> Three quick-stat boxes at the top - "How many total tasks do we have?", "How many are done?", "How many are overdue?"</p>
+          <div class="code-block">
+            <div class="code-header">StatsCards.tsx (code snippet)</div>
+            <div class="code-content">
+<pre><span class="token.comment">// StatsCards component - displays three stats: total, completed, overdue</span>
+<span class="token.tag">&lt;div className="mb-5 grid grid-cols-3 gap-2 md:max-w-[520px]"&gt;</span>
+  <span class="token.tag">&lt;div className="rounded-xl border var(--border) bg-white px-3 py-2.5"&gt;</span>
+    <span class="token.tag">&lt;p className="text-[10px] font-medium uppercase tracking-wide text-var(--muted)"&gt;Total tasks&lt;/p&gt;</span>
+    <span class="token.tag">&lt;p className="mt-1 text-xl font-semibold"&gt;{tasks.length}&lt;/p&gt;</span>
+  <span class="token.tag">&lt;/div&gt;</span>
+  <span class="token.tag">&lt;div className="rounded-xl border var(--border) bg-white px-3 py-2.5"&gt;</span>
+    <span class="token.tag">&lt;p className="text-[10px] font-medium uppercase tracking-wide text-var(--muted)"&gt;Completed&lt;/p&gt;</span>
+    <span class="token.tag">&lt;p className="mt-1 text-xl font-semibold text-emerald-600"&gt;{completedCount}&lt;/p&gt;</span>
+  <span class="token.tag">&lt;/div&gt;</span>
+  <span class="token.tag">&lt;div className="rounded-xl border var(--border) bg-white px-3 py-2.5"&gt;</span>
+    <span class="token.tag">&lt;p className="text-[10px] font-medium uppercase tracking-wide text-var(--muted)"&gt;Overdue&lt;/p&gt;</span>
+    <span class="token.tag">&lt;p className="mt-1 text-xl font-semibold text-rose-600"&gt;{overdueCount}&lt;/p&gt;</span>
+  <span class="token.tag">&lt;/div&gt;</span>
+<span class="token.tag">&lt;/div&gt;</span>
+</pre>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> Three side-by-side boxes showing at a glance: total task count, how many you've finished, and how many are past their deadline.
+            </div>
+            <p><strong>Connections:</strong> Receives `tasks` array, `completedCount`, and `overdueCount` from parent Board component.</p>
+          </div>
+          
+          <!-- Skeleton.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/Skeleton.tsx</h3>
+          <p><strong>Job:</strong> Placeholder UI shown while data is loading.</p>
+          <p><strong>Analogy:</strong> Temporary placeholders showing the shape while waiting for data to load.</p>
+          <div class="code-block">
+            <div class="code-header">Skeleton.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Codebase Guide</title>
+</head>
+<body>
+  {loading &amp;&amp; (
+    &lt;div className="mb-5 grid grid-cols-3 gap-2 md:max-w-[520px]"&gt;
+      &lt;Skeleton variant="rectangular" height={64} className="rounded-xl border var(--border) p-3" /&gt;
+      &lt;Skeleton variant="rectangular" height={64} className="rounded-xl border var(--border) p-3" /&gt;
+      &lt;Skeleton variant="rectangular" height={64} className="rounded-xl border var(--border) p-3" /&gt;
+    &lt;/div&gt;
+  )}
+</body>
+</html>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> When you refresh the page and tasks haven't loaded yet, these gray placeholder boxes appear in the same spots where your tasks will show up.
+            </div>
+            <p><strong>Connections:</strong> Used by StatsCards, Board (for loading state), and ErrorDisplay.</p>
+          </div>
+          
+          <!-- LoadingButton.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/LoadingButton.tsx</h3>
+          <p><strong>Job:</strong> Button that shows a spinner while loading, disables clicking.</p>
+          <p><strong>Analogy:</strong> A button that turns into a spinner while it's working - you can't click it again until it's done.</p>
+          <div class="code-block">
+            <div class="code-header">LoadingButton.tsx (code snippet)</div>
+            <div class="code-content">
+<pre><span class="token.comment">// LoadingButton component - button with spinner during async operations</span>
+<span class="token.tag">&lt;button</span>
+    <span class="token.attr-name">disabled</span><span class="token.attr-equals">={</span><span class="token.variable">disabled</span> <span class="token.operator">||</span> <span class="token.variable">isLoading</span><span class="token.token-punctuation">&gt;</span>
+    <span class="token.attr-name">aria-busy</span><span class="token.attr-equals">={</span><span class="token.variable">isLoading</span> <span class="token.token-operator">||</span> <span class="token.token-keyword">undefined</span><span class="token.token-punctuation">&gt;</span>
+    <span class="token.tag">&lt;span className="btn-text"&gt;{children}&lt;/span&gt;</span>
+    {isLoading &amp;&amp; (
+      <span class="token.tag">&lt;span className="btn-spinner flex items-center justify-center"&gt;</span>
+        <span class="token.tag">&lt;Spinner</span> <span class="token.attr-name">size</span><span class="token.attr-equals">="</span><span class="string">sm</span><span class="token.token-punctuation>"</span> <span class="token.attr-name">ariaLabel</span><span="`Loading`</span> <span class="token.token-slash">/&gt;</span>
+      <span class="token.tag">&lt;/span&gt;</span>
+    )}
+  <span class="token.tag">&lt;/button&gt;</span>
+</pre>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> Like a "Submitting..." button on a form - once you click it, it shows a spinner and disables itself so you don't click it twice while the form sends to the server.
+            </div>
+            <p><strong>Connections:</strong> Used in TeamManagerModal, LabelManagerModal, and CreateTaskModal for form submissions.</p>
+          </div>
+          
+          <!-- Spinner.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/Spinner.tsx</h3>
+          <p><strong>Job:</strong> Simple rotating loading icon.</p>
+          <p><strong>Analogy:</strong> The classic spinning wheel that means "something is happening, please wait."</p>
+          <div class="code-block">
+            <div class="code-header">Spinner.tsx (code snippet)</div>
+            <div class="code-content">
+<pre><span class="token.comment">// Spinner component - rotating loading icon</span>
+<span class="token.tag">&lt;svg</span>
+    <span class="token.attr-name">className</span><span class="token.attr-equals">="animate-spin text-var(--accent) h-6 w-6 border-[2px]"</span>
+    <span class="token.attr-name">xmlns</span><span class="token.attr-equals">="http://www.w3.org/2000/svg"</span>
+    <span class="token.attr-name">fill</span><span class="token.attr-equals">="none"</span>
+    <span class="token.attr-name">viewBox</span><span class="token.attr-equals">="0 0 24 24"</span><span class="token.token-punctuation">&gt;</span>
+    <span class="token.tag">&lt;circle</span>
+      <span class="token.attr-name">className</span><span class="token.attr-equals">="opacity-25"</span>
+      <span class="token.attr-name">cx</span><span class="token.attr-equals">="</span><span class="number">12</span><span class="token.token-punctuation>"</span>
+      <span class="token.attr-name">cy</span><span class="token.attr-equals">="</span><span class="number">12</span><span class="token.token-punctuation>"</span>
+      <span class="token.attr-name">r</span><span class="token.attr-equals">="</span><span class="number">10</span><span class="token.token-punctuation>"</span>
+      <span class="token.attr-name">stroke</span><span class="token.attr-equals">="currentColor"</span>
+      <span class="token.attr-name">strokeWidth</span><span class="token.attr-equals">="</span><span class="number">4</span><span class="token.token-punctuation>"</span> <span class="token.token-slash">/&gt;</span>
+    <span class="token.tag">&lt;path</span>
+      <span class="token.attr-name">className</span><span class="token.attr-equals">="opacity-75"</span>
+      <span class="token.attr-name">fill</span><span class="token.attr-equals">="currentColor"</span>
+      <span class="token.attr-name">d</span><span class="token.attr-equals">="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /&gt;
+    <span class="token.token-slash">&gt;</span>
+  <span class="token.token-slash">&gt;</span>
+</pre>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> A tiny rotating circle that appears inside buttons or overlays to show "working..." status.
+            </div>
+            <p><strong>Connections:</strong> Used by LoadingButton and LoadingOverlay.</p>
+          </div>
+          
+          <!-- ErrorDisplay.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/ErrorDisplay.tsx</h3>
+          <p><strong>Job:</strong> Displays an error message with a dismiss button.</p>
+          <p><strong>Analogy:</strong> A red notification banner that says "Something went wrong" with an X to close it.</p>
+          <div class="code-block">
+            <div class="code-header">ErrorDisplay.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Codebase Guide</title>
+</head>
+<body>
+  {error &amp;&amp; (
+    &lt;div className="mb-4 flex items-center justify-between rounded-lg border var(--error) bg-var(--error-50) px-3 py-2 text-sm text-var(--error)"&gt;
+      &lt;span className="min-w-0 break-words"&gt;{error}&lt;/span&gt;
+      &lt;button className="ml-2 shrink-0" onClick={onDismiss} aria-label="Dismiss error"&gt;
+        &lt;X className="h-4 w-4" /&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+  )}
+</body>
+</html>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> A red error banner that pops up if something fails (like a network error). The X button lets you dismiss it.
+            </div>
+            <p><strong>Connections:</strong> Used modally - appears at the top of the board when an error occurs.</p>
+          </div>
+          
+          <!-- TeamManagerModal.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/TeamManagerModal.tsx</h3>
+          <p><strong>Job:</strong> Modal to add/remove team members.</p>
+          <p><strong>Analogy:</strong> A popup window to add people to your board - you type a name, they appear in the member list, and can be assigned tasks.</p>
+          <div class="code-block">
+            <div class="code-header">TeamManagerModal.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Codebase Guide</title>
+</head>
+<body>
+  &lt;form onSubmit={onCreateMember} className="flex gap-2"&gt;
+    &lt;input
+      name="name"
+      required
+      maxLength={60}
+      placeholder="Member name"
+      className="h-10 min-w-0 flex-1 rounded-lg border border.var(--border) px-3 text-sm outline-none focus:border.var(--accent)" /&gt;
+    &lt;LoadingButton
+      type="submit"
+      loading={creating}
+      loadingText="Adding..."
+      className="flex h-10 items-center rounded-lg bg-var(--accent) px-3 text-xs font-medium text-white hover:bg-var(--accent-hover)"&gt;
+      &lt;Plus className="mr-1 h-4 w-4" /&gt; Add
+    &lt;/LoadingButton&gt;
+  &lt;/form&gt;
+  &lt;div className="mt-4 max-h-64 space-y-2 overflow-y-auto"&gt;
+    {members.map((member) => (
+      &lt;div key={member.id} className="flex items-center rounded-lg border var(--border) px-3 py-2"&gt;
+        &lt;div className="grid h-8 w-8 place-items-center rounded-full text-[10px] font-bold text-white" style={{ backgroundColor: member.color }}&gt;
+          {member.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
+        &lt;/div&gt;
+        &lt;span className="ml-2.5 min-w-0 truncate text-sm font-medium text-var(--fg)"&gt;{member.name}&lt;/span&gt;
+        &lt;span className="ml-auto shrink-0 text-[10px] text-var(--muted)"&gt;
+          {tasks.filter((task) => task.assigneeIds.includes(member.id)).length} tasks
+        &lt;/span&gt;
+      &lt;/div&gt;
+    ))}
+  &lt;/div&gt;
+</body>
+</html>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> A popup window where you can add new team members. Type a name, click "Add", and they appear in the list. Each member shows how many tasks they're assigned.
+            </div>
+            <p><strong>Connections:</strong> Used by Board (opens via setCreateOpen); reads/writes member data.</p>
+          </div>
+          
+          <!-- LabelManagerModal.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/LabelManagerModal.tsx</h3>
+          <p><strong>Job:</strong> Modal to create and manage board labels/ tags.</p>
+          <p><strong>Analogy:</strong> A popup to create colored tags - you type a name, pick a color, and it appears as a filterable tag on tasks.</p>
+          <div class="code-block">
+            <div class="code-header">LabelManagerModal.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Codebase Guide</title>
+</head>
+<body>
+  &lt;form onSubmit={onCreateLabel} className="flex gap-2"&gt;
+    &lt;input
+      name="name"
+      required
+      maxLength={32}
+      placeholder="Label name"
+      className="h-10 min-w-0 flex-1 rounded-lg border border.var(--border) px-3 text-sm outline-none focus:border.var(--accent)" /&gt;
+    &lt;select
+      name="color"
+      defaultValue="#8b83d8"
+      className="h-10 rounded-lg border border.var(--border) bg-white px-2 text-xs disabled:opacity-50 disabled:cursor-not-allowed"&gt;
+      &lt;option value="#8b83d8"&gt;Violet&lt;/option&gt;
+      &lt;option value="#63a88b"&gt;Green&lt;/option&gt;
+      &lt;option value="#dd8080"&gt;Rose&lt;/option&gt;
+      &lt;option value="#d8aa59"&gt;Amber&lt;/option&gt;
+      &lt;option value="#529cca"&gt;Blue&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;LoadingButton
+      type="submit"
+      loading={creating}
+      loadingText="Adding..."
+      className="flex h-10 items-center rounded-lg bg-var(--accent) px-3 text-xs font-medium text-white hover:bg-var(--accent-hover)"&gt;
+      &lt;Plus className="mr-1 h-4 w-4" /&gt; Add
+    &lt;/LoadingButton&gt;
+  &lt;/form&gt;
+  &lt;div className="mt-4 flex flex-wrap gap-2"&gt;
+    {labels.map((label) => (
+      &lt;span
+        key={label.id}
+        className="rounded-full px-2.5 py-1 text-xs font-medium"
+        style={{ backgroundColor: `${label.color}22`, color: label.color }}&gt;
+        {label.name}
+      &lt;/span&gt;
+    ))}
+  &lt;/div&gt;
+</body>
+</html>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> A tag creation form. Type a name like "Urgent" or "Backend", pick a color, click Add. The tag appears as a colored pill that can filter tasks.
+            </div>
+            <p><strong>Connections:</strong> Used by Board (opens via setLabelManagerOpen); labels are used in FiltersBar dropdown.</p>
+          </div>
+          
+          <!-- CreateTaskModal.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/CreateTaskModal.tsx</h3>
+          <p><strong>Job:</strong> Modal dialog to create a new task.</p>
+          <p><strong>Analogy:</strong> A form popup to add a new sticky note to the board - you fill in the title, description, assignee, and it appears on the board.</p>
+          <div class="code-block">
+            <div class="code-header">CreateTaskModal.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Codebase Guide</title>
+</head>
+<body>
+  &lt;div className="fixed inset-0 z-[60] flex items-end justify-center bg-stone-900/25 backdrop-blur-[2px] sm:items-center modal-enter"&gt;
+    &lt;button className="absolute inset-0" aria-label="Close" onClick={() => setCreateOpen(false)} /&gt;
+    &lt;section role="dialog" aria-modal="true" aria-labelledby="task-title" className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:w-[420px] sm:rounded-2xl"&gt;
+      &lt;div className="mb-5 flex items-center"&gt;
+        &lt;div&gt;
+          &lt;h2 id="task-title" className="text-base font-semibold"&gt;New task&lt;/h2&gt;
+          &lt;p className="mt-1 text-xs text-var(--muted)"&gt;Add a new task to your board.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;button
+          type="button"
+          onClick={() => setCreateOpen(false)}
+          className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-var(--muted) hover:bg-var(--border)"&gt;
+          &lt;X className="h-4 w-4" /&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;form onSubmit={onCreateTask} className="grid grid-cols-2 gap-4"&gt;
+        &lt;textarea
+          name="title"
+          rows={2}
+          placeholder="Task title"
+          className="col-span-2 rounded-lg border border.var(--border) px-3 py-2 text-sm outline-none focus:border.var(--accent)" /&gt;
+        &lt;select
+          name="status"
+          className="rounded-lg border border.var(--border) px-3 text-sm"&gt;
+          &lt;option value="todo"&gt;To Do&lt;/option&gt;
+          &lt;option value="in-progress"&gt;In Progress&lt;/option&gt;
+          &lt;option value="done"&gt;Done&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;button type="submit" className="col-span-2 rounded-lg bg-var(--accent) px-3 text-sm font-medium text-white hover:bg-var(--accent-hover)"&gt;Create task&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+</body>
+</html>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> The "New Task" form. Click the + button in the header, fill in the title and assignee, submit - and your new task sticky note appears on the board.
+            </div>
+            <p><strong>Connections:</strong> Uses LoadingButton; calls moveTask and setDetailTask callbacks to parent Board.</p>
+          </div>
+          
+          <!-- TaskDetailModal.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/TaskDetailModal.tsx</h3>
+          <p><strong>Job:</strong> Modal to view and edit task details.</p>
+          <p><strong>Analogy:</strong> A details panel that pops up when you click a sticky note - shows full info and lets you edit it.</p>
+          <div class="code-block">
+            <div class="code-header">TaskDetailModal.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Codebase Guide</title>
+</head>
+<body>
+  &lt;div className="fixed inset-0 z-[60] flex items-end justify-center bg-stone-900/25 backdrop-blur-[2px] sm:items-center modal-enter"&gt;
+    &lt;button className="absolute inset-0" aria-label="Close" onClick={() => setDetailTask(null)} /&gt;
+    &lt;section role="dialog" aria-modal="true" aria-labelledby="detail-title" className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:w-[480px] sm:rounded-2xl"&gt;
+      &lt;h2 id="detail-title" className="text-base font-semibold"&gt;Task details&lt;/h2&gt;
+      {/* ... form fields for task editing ... */}
+      &lt;button
+        onClick={() => setDetailTask(null)}
+        className="ml-auto text-var(--muted) hover:text-var(--fg)"&gt;
+        Close
+      &lt;/button&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+</body>
+</html>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> When you click a task sticky note, this panel pops up showing all its details (title, description, assignee, labels) and lets you edit them without leaving the board.
+            </div>
+            <p><strong>Connections:</strong> Receives task props; calls moveTask to change status; uses LoadingOverlay for loading state.</p>
+          </div>
+          
+          <!-- LoadingOverlay.tsx -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/LoadingOverlay.tsx</h3>
+          <p><strong>Job:</strong> Full-page overlay with spinner shown during async operations.</p>
+          <p><strong>Analogy:</strong> A semi-transparent gray screen that covers the whole board while data is loading - shows a spinner in the center.</p>
+          <div class="code-block">
+            <div class="code-header">LoadingOverlay.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Codebase Guide</title>
+</head>
+<body>
+  &lt;div className="relative"&gt;
+    {children}
+    {isLoading &amp;&amp; (
+      &lt;div
+        className="loading-overlay flex flex-col items-center justify-center gap-3"
+        role="status"
+        aria-live="polite"
+        aria-label={message || "Loading"}
+      &gt;
+        &lt;Spinner size={size} ariaLabel={message || "Loading"} /&gt;
+        {message &amp;&amp; &lt;p className="text-sm text-var(--muted)"&gt;{message}&lt;/p&gt;}
+      &lt;/div&gt;
+    )}
+  &lt;/div&gt;
+</body>
+</html>
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> When the app is fetching data from the server, this gray overlay appears over everything with a spinning wheel in the center, preventing you from clicking anything until data loads.
+            </div>
+            <p><strong>Connections:</strong> Wraps the main Board component in app/page.tsx.</p>
+          </div>
+          
+          <!-- Column component details -->
+        <div class="callout callout-simple">
+          <h3>📄 app/components/Column.tsx (full deep dive)</h3>
+          <p><strong>Full breakdown:</strong> The Column component is the workhorse of the board. It receives a column config object (with id, title, status) and a list of all tasks. It filters tasks to show only those matching this column's status. Each task gets rendered as a TaskCard. The component also handles the drag state - if a task is being dragged, it renders a placeholder instead of the actual card.</p>
+          <div class="callout callout-analogy">
+            <strong>Simple Analogy:</strong> This is the "To Do" section header on your whiteboard. It looks at all your sticky notes and picks out only the ones marked "To Do". When you drag a note from another section, it temporarily shows a ghost image and then places it in this column.
+          </div>
+          <p><strong>Key functions:</strong></p>
+          <ul>
+            <li><strong>Filters tasks</strong> by matching `task.status` to `column.status`</li>
+            <li><strong>Renders TaskCard</strong> for each matching task</li>
+            <li><strong>Handles drag state</strong> - shows placeholder while dragging</li>
+            <li><strong>Passes callbacks</strong> up to Board (moveTask, setDetailTask)</li>
+          </ul>
+          <p><strong>Connections:</strong> Used by Board.map() to render one Column per column config.</p>
+        </div>
+          
+          <!-- Types file -->
+        <div class="callout callout-simple">
+          <h3>📄 lib/types.ts</h3>
+          <p><strong>Job:</strong> TypeScript type definitions - the "blueprint" for all data in the app.</p>
+          <p><strong>Analogy:</strong> The instruction manual that comes with a kit - defines what pieces exist and how they fit together.</p>
+          <div class="code-block">
+            <div class="code-header">lib/types.ts (key types)</div>
+            <div class="code-content">
+interface Task {
+  id: string;
+  title: string;
+  description: string | null;
+  status: Status;
+  columnId: string;
+  assigneeIds: string[];
+  labelIds: string[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface ColumnConfig {
+  id: string;
+  title: string;
+  status: Status;
+}
+
+type Status = "todo" | "in-progress" | "done";
+
+interface TeamMember {
+  id: string;
+  name: string;
+  color: string;
+}
+
+interface BoardLabel {
+  id: string;
+  name: string;
+  color: string;
+}
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> These types define: a Task has a title, status, who it's assigned to, and what tags it has. A Column has an id, title, and status. A TeamMember has a name and color. A BoardLabel has a name and color.
+            </div>
+            <p><strong>Connections:</strong> Imported by almost every component to type props and state.</p>
+          </div>
+          
+          <!-- Utils file -->
+        <div class="callout callout-simple">
+          <h3>📄 lib/utils.ts</h3>
+          <p><strong>Job:</strong> Utility functions used across the project.</p>
+          <p><strong>Analogy:</strong> A toolbox with small helpers - things like merging class names so you don't have to write them manually each time.</p>
+          <div class="code-block">
+            <div class="code-header">lib/utils.ts (code snippet)</div>
+            <div class="code-content">
+export function cn(...classes: (string | boolean | undefined)[]) {
+  return classes.filter(Boolean).join(' ');
+}
+
+export function cn2(...classes: (string | boolean | undefined)[]) {
+  return classes.filter(Boolean).join(' ');
+}
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> The `cn` function takes a list of class names, removes any that are false/undefined, and joins them with spaces. So `cn("a", false, "b")` becomes `"a b"`. This is much easier than manually checking each one.
+            </div>
+            <p><strong>Connections:</strong> Imported by LoadingButton.tsx, Spinner.tsx, LoadingOverlay.tsx, and all component files.</p>
+          </div>
+          
+          <!-- App layout -->
+        <div class="callout callout-simple">
+          <h3>📄 app/layout.tsx</h3>
+          <p><strong>Job:</strong> Root layout wrapper - sets up the HTML structure.</p>
+          <p><strong>Analogy:</strong> The front door frame of your house - everything inside the app passes through this.</p>
+          <div class="code-block">
+            <div class="code-header">app/layout.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charSet="UTF-8" /&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+    &lt;title&gt;Kanban App&lt;/title&gt;
+    &lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body className="bg-white"&gt;
+    &lt;child_lookup /&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> The HTML skeleton that wraps your entire app. It loads Tailwind CSS from a CDN and sets the page direction. All other pages live inside this structure.
+            </div>
+            <p><strong>Connections:</strong> Every page in app/ inherits this layout.</p>
+          </div>
+          
+          <!-- Page component -->
+        <div class="callout callout-simple">
+          <h3>📄 app/page.tsx</h3>
+          <p><strong>Job:</strong> The main board view - what the user sees at the root URL.</p>
+          <p><strong>Analogy:</strong> The main exhibition room - when someone visits your kanban app, this is what they first see.</p>
+          <div class="code-block">
+            <div class="code-header">app/page.tsx (code snippet)</div>
+            <div class="code-content">
+&lt;!DOCTYPE html>
+<html lang="en"&gt;
+  &lt;main className="min-h-screen"&gt;
+    &lt;LoadingOverlay isLoading={loading}&gt;
+      &lt;Board
+        columns={columns}
+        filteredTasks={filteredTasks}
+        draggedId={draggedId}
+        setDraggedId={setDraggedId}
+        moveTask={moveTask}
+        setDetailTask={setDetailTask}
+        setCreateOpen={setCreateOpen}
+        todayKey={todayKey}
+        labels={labels}
+        members={members}
+        loading={loading}
+        movingTaskId={movingTaskId}
+      /&gt;
+    &lt;/LoadingOverlay&gt;
+  &lt;/main&gt;
+&lt;/html&gt;
+</div>
+            </div>
+            <div class="callout callout-analogy">
+              <strong>Simple Analogy:</strong> The main entrance to your Kanban board. It wraps the Board component with a loading overlay, then passes all the data (columns, tasks, filters) down as props.
+            </div>
+            <p><strong>Connections:</strong> Renders Board component with all props; receives data from Supabase via useEffect/hooks.</p>
+          </div>
+        </div>
+        
+        <section id="glossary">
+          <h2>Quick-Reference Glossary & Mental Model</h2>
+          
+          <div class="callout callout-simple">
+            <p>Here's a quick cheat sheet of all the key terms and concepts you'll see in this project:</p>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-2 md:gap-4 mb-4">
+            <div>
+              <h4>Status</h4>
+              <p>One of: "todo", "in-progress", "done". Determines which column a task lives in.</p>
+            </div>
+            <div>
+              <h4>Column Config</h4>
+              <p>An object { id, title, status } that defines a vertical section on the board.</p>
+            </div>
+            <div>
+              <h4>Task</h4>
+              <p>A single piece of work with a title, description, status, assignee, and optional labels.</p>
+            </div>
+            <div>
+              <h4>Assignee</h4>
+              <p>A team member assigned to complete a task.</p>
+            </div>
+            <div>
+              <h4>Label / Tag</h4>
+              <p>A colored category used to filter or classify tasks (e.g., "Urgent", "Backend", "Design").</p>
+            </div>
+            <div>
+              <h4>Supabase</h4>
+              <p>The cloud database that stores all tasks, columns, members, and labels persistently.</p>
+            </div>
+            <div>
+              <h4>App Router</h4>
+              <p>Next.js 13+ routing system where each file in app/ becomes a page URL.</p>
+            </div>
+            <div>
+              <h4>Client Component</h4>
+              <p>A React component that runs in the browser (has "use client" directive). This app uses them for interactive parts.</p>
+            </div>
+            <div>
+              <h4>State</h4>
+              <p>Data that changes over time (task lists, filter values, loading states). React re-renders UI when state changes.</p>
+            </div>
+            <div>
+              <h4>Prop Drilling</h4>
+              <p>Passing data down through many layers of components (Board → Column → TaskCard). The guide notes this can be simplified.</p>
+            </div>
+            <div>
+              <h4>Drag-and-Drop</h4>
+              <p>UI pattern where you click and hold a task, move it to a new column, and release. Updates the database automatically.</p>
+            </div>
+          </div>
+          
+          <div class="callout callout-analogy">
+            <strong>Your Mental Model:</strong> Imagine a physical whiteboard with three columns (To Do, In Progress, Done). You have sticky notes with task titles. You can write a person's name on a note to assign it, add a colored dot as a tag, and move notes between columns as work progresses. This app digitizes that exact experience - the Supabase database remembers where everything is even if you refresh the page, and the React UI updates instantly as you drag.
+          </div>
+          
+          <p><strong>Key Data Flow Recap:</strong></p>
+          <ol>
+            <li>User types/searchs/filters → React state updates</li>
+            <li>State changes trigger re-render of Board → Column → TaskCard</li>
+            <li>User drags a task → moveTask callback fires</li>
+            <li>moveTask sends update to Supabase (POST)</li>
+            <li>Supabase responds → state refreshes → UI updates to show new column</li>
+          </ol>
+        </section>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
