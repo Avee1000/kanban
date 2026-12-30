@@ -52,12 +52,12 @@ export default function CreateTaskModal({
             type="button"
             onClick={() => setOpen(false)}
             disabled={isSubmitting}
-            className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-stone-400 hover:bg-stone-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-[#999999] hover:bg-[#f0f0f0] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <label className="block text-xs font-medium text-stone-600">
+        <label className="block text-xs font-medium text-[#666666]">
           Task title
           <input
             name="title"
@@ -65,50 +65,50 @@ export default function CreateTaskModal({
             autoFocus
             placeholder="What needs to be done?"
             disabled={isSubmitting}
-            className="mt-1.5 h-11 w-full rounded-lg border border-stone-200 px-3 text-sm outline-none focus:border-[#9b9a97] focus:ring-2 focus:ring-stone-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="mt-1.5 h-11 w-full rounded-lg border border-[#e7e7e7] px-3 text-sm outline-none focus:border-[#000000] focus:ring-2 focus:ring-[#e7e7e7] disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </label>
-        <label className="mt-4 block text-xs font-medium text-stone-600">
+        <label className="mt-4 block text-xs font-medium text-[#666666]">
           Description
           <textarea
             name="description"
             rows={3}
             placeholder="Add context or a short brief..."
             disabled={isSubmitting}
-            className="mt-1.5 w-full resize-none rounded-lg border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-[#9b9a97] focus:ring-2 focus:ring-stone-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="mt-1.5 w-full resize-none rounded-lg border border-[#e7e7e7] px-3 py-2.5 text-sm outline-none focus:border-[#000000] focus:ring-2 focus:ring-[#e7e7e7] disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </label>
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <label className="text-xs font-medium text-stone-600">
+          <label className="text-xs font-medium text-[#666666]">
             Priority
             <select
               name="priority"
               defaultValue="normal"
               disabled={isSubmitting}
-              className="mt-1.5 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-1.5 h-10 w-full rounded-lg border border-[#e7e7e7] px-3 text-sm outline-none disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <option value="low">Low</option>
               <option value="normal">Normal</option>
               <option value="high">High</option>
             </select>
           </label>
-          <label className="text-xs font-medium text-stone-600">
+          <label className="text-xs font-medium text-[#666666]">
             Due date
             <input
               name="due_date"
               type="date"
               disabled={isSubmitting}
-              className="mt-1.5 h-10 w-full rounded-lg border border-stone-200 px-3 text-sm outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-1.5 h-10 w-full rounded-lg border border-[#e7e7e7] px-3 text-sm outline-none disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </label>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <fieldset className="min-w-0" disabled={isSubmitting}>
-            <legend className="text-xs font-medium text-stone-600">Assignees</legend>
-            <div className="mt-1.5 max-h-24 space-y-1 overflow-y-auto rounded-lg border border-stone-200 p-2">
+            <legend className="text-xs font-medium text-[#666666]">Assignees</legend>
+            <div className="mt-1.5 max-h-24 space-y-1 overflow-y-auto rounded-lg border border-[#e7e7e7] p-2">
               {members.length ? (
                 members.map((member) => (
-                  <label key={member.id} className="flex min-w-0 items-center gap-2 text-xs text-stone-600">
+                  <label key={member.id} className="flex min-w-0 items-center gap-2 text-xs text-[#666666]">
                     <input
                       type="checkbox"
                       checked={createAssignees.includes(member.id)}
@@ -127,16 +127,16 @@ export default function CreateTaskModal({
                   </label>
                 ))
               ) : (
-                <p className="text-[11px] text-stone-400">Add members in Team</p>
+                <p className="text-[11px] text-[#999999]">Add members in Team</p>
               )}
             </div>
           </fieldset>
           <fieldset className="min-w-0" disabled={isSubmitting}>
-            <legend className="text-xs font-medium text-stone-600">Labels</legend>
-            <div className="mt-1.5 max-h-24 space-y-1 overflow-y-auto rounded-lg border border-stone-200 p-2">
+            <legend className="text-xs font-medium text-[#666666]">Labels</legend>
+            <div className="mt-1.5 max-h-24 space-y-1 overflow-y-auto rounded-lg border border-[#e7e7e7] p-2">
               {labels.length ? (
                 labels.map((label) => (
-                  <label key={label.id} className="flex min-w-0 items-center gap-2 text-xs text-stone-600">
+                  <label key={label.id} className="flex min-w-0 items-center gap-2 text-xs text-[#666666]">
                     <input
                       type="checkbox"
                       checked={createLabels.includes(label.id)}
@@ -155,7 +155,7 @@ export default function CreateTaskModal({
                   </label>
                 ))
               ) : (
-                <p className="text-[11px] text-stone-400">Create a label first</p>
+                <p className="text-[11px] text-[#999999]">Create a label first</p>
               )}
             </div>
           </fieldset>
@@ -165,7 +165,7 @@ export default function CreateTaskModal({
             type="button"
             onClick={() => setOpen(false)}
             disabled={isSubmitting}
-            className="h-10 rounded-lg px-4 text-sm font-medium text-stone-600 hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-10 rounded-lg px-4 text-sm font-medium text-[#666666] hover:bg-[#f0f0f0] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cancel
           </button>
@@ -173,7 +173,7 @@ export default function CreateTaskModal({
             type="submit"
             loading={isSubmitting}
             loadingText="Creating task..."
-            className="h-10 rounded-lg bg-[#37352f] px-4 text-sm font-medium text-white hover:bg-[#2f2e29]"
+            className="h-10 rounded-lg bg-[#000000] px-4 text-sm font-medium text-white hover:bg-[#1a1a1a]"
           >
             Create task
           </LoadingButton>

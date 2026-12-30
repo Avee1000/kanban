@@ -17,7 +17,7 @@ export function Skeleton({
   height,
   animation = "pulse",
 }: SkeletonProps) {
-  const baseStyles = "bg-stone-200 rounded animate-pulse";
+  const baseStyles = "bg-[#e7e7e7] rounded animate-pulse";
   const waveStyles = "skeleton-wave";
 
   const variantStyles = {
@@ -56,7 +56,7 @@ export function SkeletonText({ lines = 3, className, ...props }: { lines?: numbe
 
 export function SkeletonCard({ className, ...props }: { className?: string } & Omit<SkeletonProps, "variant">) {
   return (
-    <div className={cn("rounded-xl border border-stone-100 bg-white p-3 space-y-3", className)}>
+    <div className={cn("rounded-xl border border-[#e7e7e7] bg-white p-3 space-y-3", className)}>
       <div className="flex items-center justify-between">
         <Skeleton variant="circular" width={8} height={8} {...props} />
         <Skeleton variant="circular" width={24} height={24} {...props} />
@@ -80,7 +80,7 @@ export function SkeletonCard({ className, ...props }: { className?: string } & O
 
 export function SkeletonColumn({ className, taskCount = 3, ...props }: { className?: string; taskCount?: number } & Omit<SkeletonProps, "variant">) {
   return (
-    <div className={cn("min-h-[420px] rounded-xl border border-stone-100 bg-stone-50 p-2.5 space-y-2", className)}>
+    <div className={cn("min-h-[420px] rounded-xl border border-[#e7e7e7] bg-[#f5f5f5] p-2.5 space-y-2", className)}>
       <div className="flex h-9 items-center px-1">
         <Skeleton variant="circular" width={8} height={8} {...props} />
         <Skeleton variant="text" width={80} height={16} {...props} />
@@ -101,7 +101,7 @@ export function SkeletonModal({ className, ...props }: { className?: string } & 
   return (
     <div className={cn("fixed inset-0 z-50 flex items-end justify-center bg-stone-900/25 backdrop-blur-[2px] sm:items-center", className)}>
       <div className="relative w-full overflow-y-auto bg-white shadow-2xl sm:w-[440px] sm:rounded-2xl">
-        <div className="border-b border-stone-100 bg-white px-5 py-4">
+        <div className="border-b border-[#e7e7e7] bg-white px-5 py-4">
           <div className="flex items-center justify-between">
             <Skeleton variant="text" width="120" height={20} {...props} />
             <Skeleton variant="circular" width={32} height={32} {...props} />
@@ -134,7 +134,7 @@ export function SkeletonModal({ className, ...props }: { className?: string } & 
               ))}
             </div>
           </div>
-          <div className="space-y-2 pt-4 border-t border-stone-100">
+          <div className="space-y-2 pt-4 border-t border-[#e7e7e7]">
             <Skeleton variant="text" width="32" height={12} {...props} />
             <div className="space-y-2">
               {Array.from({ length: 3 }).map((_, i) => (

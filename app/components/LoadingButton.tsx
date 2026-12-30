@@ -21,7 +21,7 @@ export const LoadingButton = forwardRef<HTMLButtonElement, LoadingButtonProps>(
         disabled={disabled || isLoading}
         aria-busy={isLoading || undefined}
         className={cn(
-          "btn-loading inline-flex min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-stone-200 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          "btn-loading inline-flex min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#e7e7e7] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
           isLoading && "loading",
           className
         )}

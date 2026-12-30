@@ -11,13 +11,13 @@ export function formatDueDate(value: string | null) {
 }
 
 export function dueTone(value: string | null, todayKey: string) {
-  if (!value || !todayKey) return "text-stone-500 bg-stone-50";
+  if (!value || !todayKey) return "text-[#666666] bg-[#f5f5f5]";
   const today = new Date(`${todayKey}T00:00:00`);
   const due = new Date(`${value}T00:00:00`);
   const days = Math.ceil((due.getTime() - today.getTime()) / 86400000);
   if (days < 0) return "text-rose-600 bg-rose-50";
-  if (days <= 3) return "text-amber-700 bg-amber-50";
-  return "text-stone-500 bg-stone-50";
+  if (days <= 3) return "text-amber-700 bg-amber-100";
+  return "text-[#666666] bg-[#f5f5f5]";
 }
 
 export function timeAgo(value: string, now: number) {

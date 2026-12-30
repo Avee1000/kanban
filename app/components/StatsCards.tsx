@@ -22,16 +22,16 @@ export default function StatsCards({ tasks, completedCount, overdueCount, loadin
 
   return (
     <div className="mb-5 grid grid-cols-3 gap-2 md:max-w-[520px]">
-      <div className="rounded-xl border border-[#e9e7e4] bg-white px-3 py-2.5">
-        <p className="text-[10px] font-medium uppercase tracking-wide text-stone-400">Total tasks</p>
+      <div className="rounded-xl border border-[#e7e7e7] bg-white px-3 py-2.5">
+        <p className="text-[10px] font-medium uppercase tracking-wide text-[#999999]">Total tasks</p>
         <p className="mt-1 text-xl font-semibold">{tasks.length}</p>
       </div>
-      <div className="rounded-xl border border-[#e9e7e4] bg-white px-3 py-2.5">
-        <p className="text-[10px] font-medium uppercase tracking-wide text-stone-400">Completed</p>
-        <p className="mt-1 text-xl font-semibold text-emerald-600">{completedCount}</p>
+      <div className="rounded-xl border border-[#e7e7e7] bg-white px-3 py-2.5">
+        <p className="text-[10px] font-medium uppercase tracking-wide text-[#999999]">Completed</p>
+        <p className="mt-1 text-xl font-semibold text-[#333333]">{completedCount}</p>
       </div>
-      <div className="rounded-xl border border-[#e9e7e4] bg-white px-3 py-2.5">
-        <p className="text-[10px] font-medium uppercase tracking-wide text-stone-400">Overdue</p>
+      <div className="rounded-xl border border-[#e7e7e7] bg-white px-3 py-2.5">
+        <p className="text-[10px] font-medium uppercase tracking-wide text-[#999999]">Overdue</p>
         <p className="mt-1 text-xl font-semibold text-rose-600">{overdueCount}</p>
       </div>
     </div>

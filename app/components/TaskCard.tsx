@@ -49,7 +49,7 @@ export default function TaskCard({
       onClick={handleTaskClick}
       aria-grabbed={isDragging}
       className={cn(
-        "group min-w-0 cursor-grab rounded-lg border border-[#e9e7e4] bg-white p-3 shadow-[0_1px_2px_rgba(55,53,47,0.04)] transition hover:-translate-y-0.5 hover:border-[#d3d1cb] hover:shadow-[0_8px_20px_rgba(55,53,47,0.08)] active:cursor-grabbing",
+        "group min-w-0 cursor-grab rounded-lg border border-[#e7e7e7] bg-white p-3 shadow-[0_1px_2px_rgba(51,51,51,0.04)] transition hover:-translate-y-0.5 hover:border-[#cacaca] hover:shadow-[0_8px_20px_rgba(51,51,51,0.08)] active:cursor-grabbing",
         isDragging && "task-card-dragging",
         isMoving && "opacity-50 pointer-events-none"
       )}
@@ -60,13 +60,13 @@ export default function TaskCard({
         >
           {task.priority}
         </span>
-        <button className="ml-auto grid h-6 w-6 place-items-center rounded text-stone-300 opacity-0 hover:bg-stone-50 group-hover:opacity-100" aria-label="Task options">
+        <button className="ml-auto grid h-6 w-6 place-items-center rounded text-[#cacaca] opacity-0 hover:bg-[#f0f0f0] group-hover:opacity-100" aria-label="Task options">
           <MoreHorizontal className="h-4 w-4" />
         </button>
       </div>
-      <h3 className="break-words text-[13px] font-semibold leading-5 text-[#37352f]">{task.title}</h3>
+      <h3 className="break-words text-[13px] font-semibold leading-5 text-[#333333]">{task.title}</h3>
       {task.description && (
-        <p className="mt-1.5 break-words text-[11px] leading-4 text-stone-500 line-clamp-2">{task.description}</p>
+        <p className="mt-1.5 break-words text-[11px] leading-4 text-[#666666] line-clamp-2">{task.description}</p>
       )}
       {taskLabels.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
@@ -105,7 +105,7 @@ export default function TaskCard({
             </div>
           ))}
           {task.assigneeIds.length === 0 && (
-            <div title="Unassigned" className="grid h-6 w-6 place-items-center rounded-full bg-[#f1f0ef] text-[9px] font-bold text-[#787774]">
+            <div title="Unassigned" className="grid h-6 w-6 place-items-center rounded-full bg-[#f0f0f0] text-[9px] font-bold text-[#666666]">
               –
             </div>
           )}

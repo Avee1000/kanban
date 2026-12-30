@@ -34,7 +34,7 @@ export default function LoadingOverlay({
           aria-label={message || "Loading"}
         >
           <Spinner size={size} ariaLabel={message || "Loading"} />
-          {message && <p className="text-sm text-stone-600">{message}</p>}
+          {message && <p className="text-sm text-[#666666]">{message}</p>}
         </div>
       )}
     </div>

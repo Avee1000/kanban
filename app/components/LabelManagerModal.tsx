@@ -28,13 +28,13 @@ export default function LabelManagerModal({
         <div className="mb-5 flex items-center">
           <div>
             <h2 id="labels-title" className="text-base font-semibold">Board labels</h2>
-            <p className="mt-1 text-xs text-stone-400">Create tags and filter tasks by label.</p>
+            <p className="mt-1 text-xs text-[#999999]">Create tags and filter tasks by label.</p>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
             disabled={creating}
-            className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-stone-400 hover:bg-stone-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-[#999999] hover:bg-[#f0f0f0] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <X className="h-4 w-4" />
           </button>
@@ -46,14 +46,14 @@ export default function LabelManagerModal({
             maxLength={32}
             placeholder="Label name"
             disabled={creating}
-            className="h-10 min-w-0 flex-1 rounded-lg border border-stone-200 px-3 text-sm outline-none focus:border-[#9b9a97] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-10 min-w-0 flex-1 rounded-lg border border-[#e7e7e7] px-3 text-sm outline-none focus:border-[#000000] disabled:opacity-50 disabled:cursor-not-allowed"
           />
           <select
             name="color"
             defaultValue="#8b83d8"
             aria-label="Label color"
             disabled={creating}
-            className="h-10 rounded-lg border border-stone-200 bg-white px-2 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-10 rounded-lg border border-[#e7e7e7] bg-white px-2 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <option value="#8b83d8">Violet</option>
             <option value="#63a88b">Green</option>
@@ -65,9 +65,9 @@ export default function LabelManagerModal({
             type="submit"
             loading={creating}
             loadingText="Adding..."
-            className="flex h-10 items-center rounded-lg bg-[#37352f] px-3 text-xs font-medium text-white hover:bg-[#2f2e29]"
+            className="flex h-10 items-center rounded-lg bg-[#000000] px-3 text-xs font-medium text-white hover:bg-[#1a1a1a]"
           >
-            <Plus className="mr-1 h-4 w-4" /> Add
+            <Plus className=" h-4 w-4 inline-flex" /> <span>Add</span> 
           </LoadingButton>
         </form>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -80,7 +80,7 @@ export default function LabelManagerModal({
               {label.name}
             </span>
           ))}
-          {labels.length === 0 && <p className="w-full py-5 text-center text-xs text-stone-400">No labels created yet.</p>}
+          {labels.length === 0 && <p className="w-full py-5 text-center text-xs text-[#999999]">No labels created yet.</p>}
         </div>
       </section>
     </div>

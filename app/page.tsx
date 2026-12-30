@@ -514,7 +514,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fbfaf9] text-[#37352f]">
+    <div className="min-h-screen bg-[#f6f6f2] text-[#333333]">
       <Sidebar
         setTeamOpen={setTeamOpen}
         setLabelManagerOpen={setLabelManagerOpen}

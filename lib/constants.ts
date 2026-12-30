@@ -1,10 +1,10 @@
 import type { ColumnConfig, Priority, TeamMember, BoardLabel, Task } from "./types";
 
 export const columns: ColumnConfig[] = [
-  { id: "todo", title: "To Do", dot: "bg-[#9b9a97]" },
-  { id: "in_progress", title: "In Progress", dot: "bg-[#529cca]" },
+  { id: "todo", title: "To Do", dot: "bg-[#888888]" },
+  { id: "in_progress", title: "In Progress", dot: "bg-[#3b82f6]" },
   { id: "in_review", title: "In Review", dot: "bg-[#d9730d]" },
-  { id: "done", title: "Done", dot: "bg-[#448361]" },
+  { id: "done", title: "Done", dot: "bg-[#000000]" },
 ];
 
 export const demoTasks: Task[] = [
@@ -72,18 +72,18 @@ export const demoTasks: Task[] = [
 
 export const demoMembers: TeamMember[] = [
   { id: "member-maya", name: "Maya Chen", color: "#b7a5e8" },
-  { id: "member-noah", name: "Noah Williams", color: "#e5aa80" },
+  { id: "member-noah", name: "Noah Williams", color: "#fb923c" },
 ];
 
 export const demoLabels: BoardLabel[] = [
   { id: "label-design", name: "Design", color: "#a48add" },
-  { id: "label-feature", name: "Feature", color: "#63a88b" },
-  { id: "label-bug", name: "Bug", color: "#dd8080" },
-  { id: "label-content", name: "Content", color: "#d8aa59" },
+  { id: "label-feature", name: "Feature", color: "#444444" },
+  { id: "label-bug", name: "Bug", color: "#fb7185" },
+  { id: "label-content", name: "Content", color: "#fbbf24" },
 ];
 
 export const priorityStyles: Record<Priority, string> = {
-  low: "bg-stone-100 text-stone-600",
-  normal: "bg-amber-50 text-amber-800",
-  high: "bg-rose-50 text-rose-700",
+  low: "bg-[#f5f5f5] text-[#666666]",
+  normal: "bg-amber-100 text-amber-800",
+  high: "bg-rose-100 text-rose-800",
 };
