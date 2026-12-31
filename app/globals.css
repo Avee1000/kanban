@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7fb;
-  --foreground: #202230;
+  --background: #f6f6f2;
+  --foreground: #333333;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -10,12 +11,34 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --animate-spin: spin 1s linear infinite;
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes wave {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
   }
 }
 
@@ -34,5 +57,54 @@ select {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d8dbe5 transparent;
+  scrollbar-color: #cacaca transparent;
+}
+
+/* Loading state utilities */
+.loading-overlay {
+  @apply fixed inset-0 z-50 flex items-center justify-center bg-white/90 backdrop-blur-sm;
+}
+
+.loading-spinner {
+  @apply animate-spin text-[#333333];
+}
+
+.skeleton-wave {
+  background: linear-gradient(90deg, #e7e7e7 0%, #f0f0f0 50%, #e7e7e7 100%);
+  background-size: 200% 100%;
+  animation: wave 1.5s ease-in-out infinite;
+}
+
+.skeleton-pulse {
+  @apply bg-[#e7e7e7] animate-pulse;
+}
+
+/* Button loading states */
+.btn-loading {
+  @apply relative overflow-hidden;
+}
+
+.btn-loading .btn-text {
+  @apply transition-opacity duration-200;
+}
+
+.btn-loading.loading .btn-text {
+  @apply opacity-0;
+}
+
+.btn-loading .btn-spinner {
+  @apply absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200;
+}
+
+.btn-loading.loading .btn-spinner {
+  @apply opacity-100;
+}
+
+/* Task card drag */
+.task-card-dragging {
+  @apply rotate-2 shadow-[0_20px_40px_rgba(51,51,51,0.15)] z-50;
+}
+
+.column-drag-over {
+  @apply bg-[#f0f0f0]/50 border-[#cacaca];
 }

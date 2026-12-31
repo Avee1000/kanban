@@ -10,8 +10,10 @@ A responsive Kanban task board built with Next.js, TypeScript, Tailwind CSS, and
 - Row Level Security for guest-owned tasks
 - Task creation, editing, status changes, and deletion
 - Search and priority filtering
+- Team members with multi-assignee task assignments
+- Custom labels, task tagging, and label filtering
 - Due-date urgency indicators and board statistics
-- Task detail drawer with comments and activity history
+- Task detail drawer with comments and a timestamped activity history
 - Loading, empty, demo, and error states
 - Responsive desktop and mobile layouts
 
@@ -19,7 +21,7 @@ A responsive Kanban task board built with Next.js, TypeScript, Tailwind CSS, and
 
 1. Create a free Supabase project.
 2. Enable **Anonymous sign-ins** under Authentication > Providers.
-3. Run the contents of `supabase/schema.sql` in the Supabase SQL Editor.
+3. Run the contents of `supabase/schema.sql` in the Supabase SQL Editor. Re-run it for an existing board to add team members, labels, and their RLS-protected task relations.
 4. Copy `.env.example` to `.env.local`.
 5. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 6. Restart the Next.js development server.
