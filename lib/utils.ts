@@ -41,3 +41,16 @@ export function localDateKey(date: Date) {
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
 }
+
+// Characters allowed in share codes. 0/O/1/I are left out on purpose
+// so codes stay easy to read out loud and type by hand.
+const SHARE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+// Generate a short, human-friendly share code like "K4P92M".
+export function generateShareCode(length = 6) {
+  let code = "";
+  for (let i = 0; i < length; i += 1) {
+    code += SHARE_CODE_CHARS[Math.floor(Math.random() * SHARE_CODE_CHARS.length)];
+  }
+  return code;
+}

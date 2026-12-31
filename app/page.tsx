@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { Task, TeamMember, BoardLabel, Comment, Activity, Status, Priority } from "@/lib/types";
 import { columns, demoTasks, demoMembers, demoLabels } from "@/lib/constants";
-import { localId, localDateKey } from "@/lib/utils";
+import { localId, localDateKey, generateShareCode } from "@/lib/utils";
 
 import Sidebar from "@/app/components/Sidebar";
 import Header from "@/app/components/Header";
@@ -16,6 +16,7 @@ import CreateTaskModal from "@/app/components/CreateTaskModal";
 import TaskDetailModal from "@/app/components/TaskDetailModal";
 import TeamManagerModal from "@/app/components/TeamManagerModal";
 import LabelManagerModal from "@/app/components/LabelManagerModal";
+import JoinTaskModal from "@/app/components/JoinTaskModal";
 
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>(isSupabaseConfigured ? [] : demoTasks);
@@ -31,6 +32,7 @@ export default function Home() {
   const [teamOpen, setTeamOpen] = useState(false);
   const [labelManagerOpen, setLabelManagerOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [joinOpen, setJoinOpen] = useState(false);
   const [createAssignees, setCreateAssignees] = useState<string[]>([]);
   const [createLabels, setCreateLabels] = useState<string[]>([]);
   const [detailTask, setDetailTask] = useState<Task | null>(null);
@@ -126,15 +128,8 @@ export default function Home() {
       channel = supabase!.channel("task-board")
         .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => {
           if (!active) return;
-          supabase!.from("tasks").select("*").order("created_at", { ascending: false }).then(({ data: refreshed, error: refreshError }) => {
-            if (!active) return;
-            if (refreshError) setError(refreshError.message);
-            if (refreshed) setTasks((current) => refreshed.map((task) => ({
-              ...(task as Omit<Task, "assigneeIds" | "labelIds">),
-              assigneeIds: current.find((item) => item.id === task.id)?.assigneeIds ?? [],
-              labelIds: current.find((item) => item.id === task.id)?.labelIds ?? [],
-            })));
-          });
+          // Re-fetch so both owners and collaborators stay in sync live.
+          refreshTasks();
         })
         .subscribe();
     }
@@ -209,6 +204,84 @@ export default function Home() {
       .single();
     if (activityError) setError(activityError.message);
     else if (data && detailTask?.id === taskId) setActivity((current) => [data as Activity, ...current]);
+  }
+
+  // ------------------------------------------------------------
+  // Live task sharing by code
+  // ------------------------------------------------------------
+
+  // Re-fetch every task the signed-in user can see (own + shared) and
+  // update the board. Known assignee/label relations are kept from state.
+  async function refreshTasks() {
+    if (!supabase) return;
+    const { data: refreshed, error: refreshError } = await supabase
+      .from("tasks")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (refreshError) {
+      setError(refreshError.message);
+      return;
+    }
+    if (refreshed) {
+      setTasks((current) => refreshed.map((task) => ({
+        ...(task as Omit<Task, "assigneeIds" | "labelIds">),
+        assigneeIds: current.find((item) => item.id === task.id)?.assigneeIds ?? [],
+        labelIds: current.find((item) => item.id === task.id)?.labelIds ?? [],
+      })));
+    }
+  }
+
+  // Create a share code for a task, or return the existing one.
+  // Used by TaskDetailModal's "Share task" button.
+  async function createShareCode(taskId: string): Promise<string | null> {
+    if (!supabase) return generateShareCode(); // demo mode: just make one up
+    if (!userId) {
+      setError("Your guest session is unavailable. Refresh to try again.");
+      return null;
+    }
+
+    // Reuse the code if this task has already been shared.
+    const { data: existing, error: existingError } = await supabase
+      .from("task_shares")
+      .select("code")
+      .eq("task_id", taskId)
+      .limit(1);
+    if (existingError) {
+      setError(existingError.message);
+      return null;
+    }
+    if (existing && existing.length > 0) return existing[0].code;
+
+    // No code yet: insert a freshly generated one. If the random code is
+    // already taken (unique violation), simply retry with a new code.
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const code = generateShareCode();
+      const { data, error: insertError } = await supabase
+        .from("task_shares")
+        .insert({ task_id: taskId, code, created_by: userId })
+        .select("code")
+        .single();
+      if (!insertError && data?.code) return data.code;
+      if (insertError && insertError.code !== "23505") {
+        setError(insertError.message);
+        return null;
+      }
+    }
+    setError("Could not create a share code. Please try again.");
+    return null;
+  }
+
+  // Redeem a share code: the server (redeem_share_code SQL function) adds
+  // the current user to task_collaborators, then we refresh the board so
+  // the shared task appears immediately. Throws a readable Error on failure.
+  async function redeemShareCode(code: string): Promise<string | null> {
+    if (!supabase) throw new Error("Supabase is not configured.");
+    const { data, error: redeemError } = await supabase.rpc("redeem_share_code", {
+      input_code: code.trim(),
+    });
+    if (redeemError) throw new Error(redeemError.message);
+    await refreshTasks();
+    return (data as string) ?? null;
   }
 
   async function saveTaskRelations(taskId: string, assigneeIds: string[], labelIds: string[]): Promise<boolean> {
@@ -531,6 +604,7 @@ export default function Home() {
           priorityFilter={priorityFilter}
           setPriorityFilter={setPriorityFilter}
           setCreateOpen={setCreateOpen}
+          setJoinOpen={setJoinOpen}
           setMobileNavOpen={setMobileNavOpen}
           loading={loading}
         />
@@ -596,6 +670,7 @@ export default function Home() {
         onSaveDetailText={saveDetailText}
         onToggleTaskRelation={toggleTaskRelation}
         onDeleteTask={deleteTask}
+        onCreateShareCode={createShareCode}
         taskActivity={taskActivity}
         taskComments={taskComments}
         newComment={newComment}
@@ -624,6 +699,8 @@ export default function Home() {
         onCreateLabel={createLabel}
         creating={creatingLabel}
       />
+
+      <JoinTaskModal open={joinOpen} setOpen={setJoinOpen} onJoin={redeemShareCode} />
     </div>
   );
 }

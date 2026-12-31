@@ -64,7 +64,7 @@ export default function TaskCard({
           <MoreHorizontal className="h-4 w-4" />
         </button>
       </div>
-      <h3 className="break-words text-[13px] font-semibold leading-5 text-[#333333]">{task.title}</h3>
+      <h3 className="wrap-break-word text-[13px] font-semibold leading-5 text-[#333333]">{task.title}</h3>
       {task.description && (
         <p className="mt-1.5 break-words text-[11px] leading-4 text-[#666666] line-clamp-2">{task.description}</p>
       )}
@@ -91,7 +91,7 @@ export default function TaskCard({
             {formatDueDate(task.due_date)}
           </span>
         ) : (
-          <span className="h-[22px]" />
+          <span className="h-5.5" />
         )}
         <div className="ml-auto flex -space-x-1.5">
           {taskAssignees.slice(0, 3).map((member) => (

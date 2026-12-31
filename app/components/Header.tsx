@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Search, Plus, Loader2 } from "lucide-react";
+import { Menu, Search, Plus, Loader2, KeyRound } from "lucide-react";
 
 interface HeaderProps {
   search: string;
@@ -8,6 +8,7 @@ interface HeaderProps {
   priorityFilter: "all" | "low" | "normal" | "high";
   setPriorityFilter: (value: "all" | "low" | "normal" | "high") => void;
   setCreateOpen: (open: boolean) => void;
+  setJoinOpen: (open: boolean) => void;
   setMobileNavOpen: (open: boolean) => void;
   loading?: boolean;
 }
@@ -18,6 +19,7 @@ export default function Header({
   priorityFilter,
   setPriorityFilter,
   setCreateOpen,
+  setJoinOpen,
   setMobileNavOpen,
   loading = false,
 }: HeaderProps) {
@@ -63,6 +65,14 @@ export default function Header({
           <option value="normal">Normal</option>
           <option value="low">Low</option>
         </select>
+        <button
+          onClick={() => setJoinOpen(true)}
+          disabled={loading}
+          className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e7e7e7] bg-white px-2 text-sm font-medium text-[#333333] hover:bg-[#f0f0f0] disabled:opacity-50 disabled:cursor-not-allowed sm:px-3"
+        >
+          <KeyRound className="h-4 w-4 shrink-0" />
+          <span className="hidden sm:inline">Join by code</span>
+        </button>
         <button
           onClick={() => setCreateOpen(true)}
           disabled={loading}

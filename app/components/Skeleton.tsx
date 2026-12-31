@@ -80,7 +80,7 @@ export function SkeletonCard({ className, ...props }: { className?: string } & O
 
 export function SkeletonColumn({ className, taskCount = 3, ...props }: { className?: string; taskCount?: number } & Omit<SkeletonProps, "variant">) {
   return (
-    <div className={cn("min-h-[420px] rounded-xl border border-[#e7e7e7] bg-[#f5f5f5] p-2.5 space-y-2", className)}>
+    <div className={cn("min-h-105 rounded-xl border border-[#e7e7e7] bg-[#f5f5f5] p-2.5 space-y-2", className)}>
       <div className="flex h-9 items-center px-1">
         <Skeleton variant="circular" width={8} height={8} {...props} />
         <Skeleton variant="text" width={80} height={16} {...props} />
@@ -100,7 +100,7 @@ export function SkeletonColumn({ className, taskCount = 3, ...props }: { classNa
 export function SkeletonModal({ className, ...props }: { className?: string } & Omit<SkeletonProps, "variant">) {
   return (
     <div className={cn("fixed inset-0 z-50 flex items-end justify-center bg-stone-900/25 backdrop-blur-[2px] sm:items-center", className)}>
-      <div className="relative w-full overflow-y-auto bg-white shadow-2xl sm:w-[440px] sm:rounded-2xl">
+      <div className="relative w-full overflow-y-auto bg-white shadow-2xl sm:w-110 sm:rounded-2xl">
         <div className="border-b border-[#e7e7e7] bg-white px-5 py-4">
           <div className="flex items-center justify-between">
             <Skeleton variant="text" width="120" height={20} {...props} />

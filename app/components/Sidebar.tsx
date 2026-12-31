@@ -18,7 +18,7 @@ export default function Sidebar({
   loading = false,
 }: SidebarProps) {
   return (
-    <aside className={`fixed inset-y-0 left-0 z-40 w-[220px] border-r border-[#e7e7e7] bg-white px-3 py-4 transition-transform lg:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
+    <aside className={`fixed inset-y-0 left-0 z-40 w-55 border-r border-[#e7e7e7] bg-white px-3 py-4 transition-transform lg:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
       <div className="mb-6 flex h-9 items-center px-2">
         <div className="mr-2 grid h-8 w-8 place-items-center rounded-lg bg-[#000000] text-sm font-bold text-white">NP</div>
         <span className="font-semibold tracking-tight">Next Play</span>
@@ -39,9 +39,9 @@ export default function Sidebar({
         </button>
       </nav>
       <div className="absolute bottom-4 left-3 right-3">
-        <button onClick={() => setMobileNavOpen(false)} className="flex h-10 w-full items-center whitespace-nowrap rounded-lg px-3 text-sm text-[#666666] hover:bg-[#f0f0f0] disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
+        {/* <button onClick={() => setMobileNavOpen(false)} className="flex h-10 w-full items-center whitespace-nowrap rounded-lg px-3 text-sm text-[#666666] hover:bg-[#f0f0f0] disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
           <Settings className="mr-3 h-4 w-4 shrink-0" /> Settings
-        </button>
+        </button> */}
         <div className="mt-3 flex items-center border-t border-[#e7e7e7] px-2 pt-4">
           <div className="grid h-8 w-8 place-items-center rounded-full bg-[#f0f0f0] text-xs font-semibold text-[#666666]">G</div>
           <div className="ml-2 min-w-0">
